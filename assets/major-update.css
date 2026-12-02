@@ -250,3 +250,35 @@
 
 /* Keyboard focus that is visible on the dark background. */
 .btn:focus-visible,.navlinks a:focus-visible,.cbToolCard .btn:focus-visible,.featureStrip .feature:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* Recipe page community panel spans the full width; review inputs match the site's fields. */
+#cbRecipeCommunity{grid-column:1/-1}
+.cbReviewForm textarea,.cbReviewForm select{width:100%;font:inherit;font-size:14px;color:#f2f3f4;background:#0c0f10;border:1px solid #30353a;border-radius:12px;padding:11px 12px}
+.cbReviewForm textarea:focus,.cbReviewForm select:focus{outline:none;border-color:var(--gold)}
+.cbReviewForm .btn{justify-self:start}
+.nutritionBox small{display:block;font-size:11px;line-height:1.3}
+
+/* Anchored sections land below the sticky header instead of under it. */
+#recipes,#cbFeatureDirectory,#learn,#account,#planningStart,#spotlightSection,#top{scroll-margin-top:92px}
+.moreRecipesMeta{margin:0!important}
+@media(min-width:651px){.cbReviewForm{grid-template-columns:220px 1fr}}
+
+/* Admin recipe editor: actions become one tidy toolbar under each recipe (they were squeezed
+   into the 28px checkbox column), and bare inputs use the dark field style. */
+#developerPage input:not([type=checkbox]):not([type=radio]):not([type=file]),#developerPage select,#developerPage textarea{background:#0a0d0f;color:#f2f3f4;border:1px solid #343a40;border-radius:10px;padding:9px 11px;font:inherit;font-size:13px;min-width:0}
+#developerPage input:not([type=checkbox]):not([type=radio]):not([type=file]):focus,#developerPage select:focus,#developerPage textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,181,46,.12)}
+#developerPage .devRecipeRow>div:nth-of-type(2) input{width:100%;margin-top:6px}
+#devRecipeSearch{min-width:220px}
+.devRecipeRow .devActions{grid-column:2/-1!important;display:flex!important;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 12px}
+.devRecipeRow .devActions label{white-space:nowrap}
+.devRecipeRow .devActions .tiny{white-space:nowrap}
+.devRecipeRow .devActions .saveOneRecipe{margin-left:auto;padding:10px 16px}
+.devRecipeRow .devActions .devDeleteRecipe{padding:10px 14px}
+.devRecipeRow .devUploadPreview{max-width:120px;border-radius:10px}
+.devTabs{gap:6px}
+.devTab{padding:10px 14px;font-size:13px}
+@media(max-width:650px){.devRecipeRow .devActions{grid-column:2!important}.devRecipeRow .devActions .saveOneRecipe,.devRecipeRow .devActions .devDeleteRecipe{margin-left:0;flex:1 1 100%}#devRecipeSearch{min-width:0;width:100%}}
+.newRecipeAccordion>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;cursor:pointer;padding:14px 16px;border:1px dashed rgba(255,181,46,.45);border-radius:14px;background:rgba(255,181,46,.05);color:var(--gold);font-weight:900;list-style:none}
+.newRecipeAccordion>summary::-webkit-details-marker{display:none}
+.newRecipeAccordion>summary small{color:#aeb4ba;font-weight:600}
+@media(max-width:650px){#developerPage .devGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#developerPage .devStat{padding:14px}#developerPage .devStat strong{font-size:22px}#developerPage .devStat small{font-size:11px}}
