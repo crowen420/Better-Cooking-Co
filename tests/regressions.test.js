@@ -185,3 +185,38 @@ test("adminRecipeSave merges with the stored row and keeps image, video and lock
     assert.ok(written.updated_at);
   });
 });
+
+async function runDelete(stored, role = "admin") {
+  let deletedUrl = null;
+  const res = mockRes();
+  await withFetch(async (url, opts = {}) => {
+    url = String(url);
+    if (url.endsWith("/auth/v1/user")) return new Response(JSON.stringify({ id: "u1", email: "u@test" }), { status: 200 });
+    if (url.includes("/rest/v1/profiles")) return new Response(JSON.stringify([{ id: "u1", role, email: "u@test" }]), { status: 200 });
+    if (opts.method === "DELETE") { deletedUrl = url; return new Response(JSON.stringify([stored]), { status: 200 }); }
+    if (url.includes("/rest/v1/recipe_overrides?recipe_id=eq.")) return new Response(JSON.stringify(stored ? [stored] : []), { status: 200 });
+    return new Response("[]", { status: 200 });
+  }, async () => {
+    const req = { url: "/api/admin/recipe-delete", method: "POST", headers: { host: "example.test", cookie: "cb_account_session=" + encodeURIComponent(t.seal({ access_token: "tok" })) }, body: { recipeId: stored ? stored.recipe_id : "missing" } };
+    await api(req, res);
+  });
+  return { res, deletedUrl };
+}
+
+test("admin can permanently delete a custom recipe", async () => {
+  const { res, deletedUrl } = await runDelete({ recipe_id: "custom_test_1", content_json: { customRecipe: true } });
+  assert.equal(res.statusCode, 200, res.body);
+  assert.match(deletedUrl, /recipe_overrides\?recipe_id=eq\.custom_test_1$/);
+});
+
+test("built-in recipes cannot be deleted", async () => {
+  const { res, deletedUrl } = await runDelete({ recipe_id: "tacos", content_json: { customRecipe: false } });
+  assert.equal(res.statusCode, 400);
+  assert.equal(deletedUrl, null);
+});
+
+test("managers cannot delete recipes", async () => {
+  const { res, deletedUrl } = await runDelete({ recipe_id: "custom_test_1", content_json: { customRecipe: true } }, "manager");
+  assert.equal(res.statusCode, 403);
+  assert.equal(deletedUrl, null);
+});
