@@ -657,3 +657,46 @@ function renderGroceryPairing(){
 var baseRenderResults=window.renderResults;
 if(typeof baseRenderResults==="function")window.renderResults=function(){baseRenderResults();renderGroceryPairing()};
 })();
+
+/* Mobile and tablet navigation menu (Dec 2026 polish pass).
+   Below 1050px the page links were hidden, and below 650px the Account and Admin buttons were too,
+   so phones had no way to sign in or move around except scrolling. This adds a menu button. */
+(function(){
+"use strict";
+var nav=document.querySelector("nav.nav"),links=nav&&nav.querySelector(".navlinks"),actions=nav&&nav.querySelector(".navactions");
+if(!nav||!links||!actions)return;
+var btn=document.createElement("button");
+btn.type="button";btn.className="cbMenuBtn";btn.setAttribute("aria-label","Open menu");btn.setAttribute("aria-expanded","false");btn.setAttribute("aria-controls","cbMobileMenu");
+btn.innerHTML='<span></span><span></span><span></span>';
+var panel=document.createElement("div");
+panel.id="cbMobileMenu";panel.className="cbMobileMenu";panel.hidden=true;
+nav.appendChild(panel);actions.appendChild(btn);
+function close(){panel.hidden=true;btn.setAttribute("aria-expanded","false");btn.setAttribute("aria-label","Open menu");nav.classList.remove("cbMenuOpen")}
+function build(){
+  panel.innerHTML="";
+  var list=document.createElement("div");list.className="cbMobileMenuLinks";
+  links.querySelectorAll("a").forEach(function(a){
+    if(a.style.display==="none")return;
+    var item=document.createElement("button");item.type="button";item.textContent=a.textContent;
+    item.addEventListener("click",function(){close();a.click();var href=a.getAttribute("href")||"";var target=href.charAt(0)==="#"&&href.length>1?document.getElementById(href.slice(1)):null;if(target)setTimeout(function(){target.scrollIntoView({behavior:"smooth"})},80)});
+    list.appendChild(item);
+  });
+  panel.appendChild(list);
+  var acts=document.createElement("div");acts.className="cbMobileMenuActions";
+  ["accountTopBtn","developerNav","navRewardsBtn"].forEach(function(id){
+    var src=document.getElementById(id);if(!src||src.style.display==="none")return;
+    var b=document.createElement("button");b.type="button";b.className="btn "+(id==="navRewardsBtn"?"primary":"secondary");
+    b.textContent=id==="accountTopBtn"?(src.textContent.trim()||"Account"):id==="developerNav"?"Admin portal":"Rewards";
+    b.addEventListener("click",function(){close();src.click()});acts.appendChild(b);
+  });
+  panel.appendChild(acts);
+}
+btn.addEventListener("click",function(){
+  if(!panel.hidden){close();return}
+  build();panel.hidden=false;btn.setAttribute("aria-expanded","true");btn.setAttribute("aria-label","Close menu");nav.classList.add("cbMenuOpen");
+  var first=panel.querySelector("button");if(first)first.focus();
+});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!panel.hidden){close();btn.focus()}});
+document.addEventListener("click",function(e){if(!panel.hidden&&!nav.contains(e.target))close()});
+window.addEventListener("resize",function(){if(window.innerWidth>1050&&!panel.hidden)close()});
+})();

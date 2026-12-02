@@ -169,3 +169,84 @@
 .cbGroceryPairingBody strong{font-size:16px}
 @media(max-width:700px){#cbEquipmentChoices{grid-template-columns:repeat(2,minmax(0,1fr))}.cbAdminDashHead{display:block}.cbAdminRange{margin-top:15px}.cbAdminReviewHead{display:block}.cbSwapCard,.swapCard{grid-template-columns:88px minmax(0,1fr)}.cbGroceryPairingBody{grid-template-columns:82px minmax(0,1fr)}}
 @media(max-width:480px){.onboardDismiss{right:10px;top:10px;padding:7px 9px}.onboardDismiss span{display:none}.cbGroceryPairing{padding:13px}.cbGroceryPairingBody{grid-template-columns:1fr}.cbGroceryPairingBody img{width:100%;max-height:150px;object-fit:cover}}
+
+/* ===== December 2026 polish pass: layout, readability and mobile usability =====
+   Keeps the existing charcoal / orange / gold identity; only adjusts hierarchy and fixes. */
+
+/* Legal pages: previously had no styles, so the policy text and a "Close" button
+   showed inline at the bottom of every page instead of in a dialog. */
+.legalModal{position:fixed;inset:0;z-index:2200;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.72);backdrop-filter:blur(6px)}
+.legalModal.open{display:flex}
+.legalBox{position:relative;width:min(760px,100%);max-height:86vh;overflow:auto;padding:26px 28px 30px;background:#111416;border:1px solid #373c42;border-radius:20px;box-shadow:var(--shadow)}
+.legalBox>.btn{position:sticky;top:0;float:right;margin:-6px -8px 10px 12px;padding:9px 14px;font-size:12px;z-index:2}
+
+/* Navigation: menu button for tablets and phones. */
+.cbMenuBtn{display:none;width:44px;height:44px;flex:0 0 44px;border-radius:12px;border:1px solid #34393f;background:#111416;cursor:pointer;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0}
+.cbMenuBtn span{display:block;width:18px;height:2px;border-radius:2px;background:#f2f3f4;transition:transform .2s,opacity .2s}
+.cbMenuOpen .cbMenuBtn span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.cbMenuOpen .cbMenuBtn span:nth-child(2){opacity:0}
+.cbMenuOpen .cbMenuBtn span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+.cbMobileMenu{position:absolute;top:100%;left:0;right:0;padding:12px 5% 18px;background:rgba(7,8,9,.98);border-bottom:1px solid rgba(255,181,46,.18);box-shadow:0 24px 40px rgba(0,0,0,.55)}
+.cbMobileMenu[hidden]{display:none}
+.cbMobileMenuLinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cbMobileMenuLinks button{min-height:46px;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid #2a2f34;background:#111416;color:#eef0f2;font-weight:800;font-size:15px;cursor:pointer}
+.cbMobileMenuLinks button:hover,.cbMobileMenuLinks button:focus-visible{border-color:var(--gold);color:var(--gold);outline:none}
+.cbMobileMenuActions{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+.cbMobileMenuActions .btn{min-height:46px}
+.cbMobileMenuActions:empty{display:none}
+@media(max-width:1050px){.cbMenuBtn{display:inline-flex}.navactions{margin-left:auto;align-items:center}}
+@media(max-width:650px){.nav{gap:10px;padding:8px 4%}.navactions{gap:7px}.navactions .krogerBtn{padding:10px 12px;font-size:13px}}
+@media(max-width:380px){.navactions .krogerBtn #krogerBtnText{font-size:12px}}
+
+/* Recipe cards: keep the photo in full colour even for member recipes, and show
+   what the dish is (category, servings, ingredients) without needing hover. */
+.recipe.locked .recipeImg{filter:saturate(.9) brightness(.86)}
+.recipeLockOverlay{place-items:start end;padding:12px;background:linear-gradient(180deg,rgba(0,0,0,.35),transparent 45%)}
+.recipeLockBadge{padding:6px 10px;font-size:11px;background:rgba(10,11,12,.82);border-color:rgba(255,181,46,.55);color:#ffd27a;letter-spacing:.02em}
+.recipeTitleBar{display:flex;flex-direction:column;gap:7px}
+.recipeCardMeta{display:flex;flex-wrap:wrap;gap:6px 12px;color:#9ea5ac;font-size:12px;font-weight:650}
+.recipeCardMeta span:first-child{color:#ffc34b}
+.recipeCardMeta span+span:before{content:"·";margin-right:12px;color:#565c62}
+@media(hover:none){.recipeHoverDetails .tag{display:none}.recipeHoverDetails{background:linear-gradient(0deg,rgba(7,8,9,.92),rgba(7,8,9,0));padding-top:40px}}
+.moreRecipesMenu summary{justify-content:center;gap:10px;color:var(--gold)}
+.moreRecipesMenu summary>span:first-child{display:none}
+.moreRecipesMenu[open] summary .moreRecipesMeta{font-size:0}
+.moreRecipesMenu[open] summary .moreRecipesMeta:after{content:"Show fewer recipes";font-size:14px}
+.moreRecipesMeta{font-size:14px;color:inherit;font-weight:900}
+
+/* Spotlight: one or two featured recipes fill the row instead of leaving a gap. */
+#spotlightGrid[data-count="1"],#spotlightGrid[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+#spotlightGrid[data-count="1"] .recipeTileVisual,#spotlightGrid[data-count="2"] .recipeTileVisual{height:300px}
+#spotlightGrid[data-count="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:650px){#spotlightGrid[data-count]{grid-template-columns:1fr}#spotlightGrid[data-count] .recipeTileVisual{height:220px}}
+
+/* Phones: the toolkit and feature cards were full-height stacks (about five screens of scrolling).
+   Make them compact two-column tiles. */
+@media(max-width:650px){
+  .featureStrip{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:-40px}
+  .featureStrip .feature{padding:14px 13px;border-radius:13px}
+  .featureStrip .feature strong{font-size:14px}
+  .featureStrip .feature span{font-size:12px;line-height:1.35}
+  .cbToolGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .cbToolCard{padding:14px 13px;border-radius:14px}
+  .cbToolCard .cbToolIcon{width:34px;height:34px;font-size:17px;margin-bottom:8px}
+  .cbToolCard .eyebrow{font-size:9px;letter-spacing:.12em}
+  .cbToolCard h3{font-size:15px;line-height:1.25;margin:6px 0}
+  .cbToolCard p{display:none}
+  .cbToolCard .btn{margin-top:10px;padding:10px 8px;font-size:12px}
+  .recipeTileVisual{height:210px}
+  .hero h1{font-size:44px;line-height:1.02}
+}
+
+/* Recipe page: side cards no longer stretch into tall empty boxes, and the locked
+   video placeholder is a reasonable size. */
+.detailGrid>*{align-self:start}
+.specialVideo.videoLocked{min-height:240px;aspect-ratio:auto;display:flex;align-items:center;justify-content:center;text-align:center;padding:28px;background:radial-gradient(circle at 50% 30%,rgba(255,107,22,.16),transparent 60%),#0c0e10}
+.recipeHero .paywallStatus{display:inline-flex;align-items:center;padding:8px 12px;border-radius:999px;font-size:12px}
+
+/* Readability: lift low-contrast secondary text slightly. */
+.muted{color:#b2b8be}
+.cbToolCard p{color:#b9bfc5}
+
+/* Keyboard focus that is visible on the dark background. */
+.btn:focus-visible,.navlinks a:focus-visible,.cbToolCard .btn:focus-visible,.featureStrip .feature:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
