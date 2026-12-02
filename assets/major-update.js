@@ -478,9 +478,9 @@ function syncNavControls(){
  if(accountButton)accountButton.textContent=currentCustomer?(currentCustomer.name||"Account"):"Account";
  if(krogerButton){
   krogerButton.style.display="inline-flex";
-  krogerButton.setAttribute("aria-label",krogerConnected?"Kroger connected":"Connect Kroger");
+  krogerButton.setAttribute("aria-label",krogerConnected?"Kroger connected":(window.krogerNeedsReconnect?"Reconnect Kroger":"Connect Kroger"));
   var label=$("krogerBtnText");
-  if(label)label.textContent=krogerConnected?"✓ Kroger Connected":"Connect Kroger";
+  if(label)label.textContent=krogerConnected?"✓ Kroger Connected":(window.krogerNeedsReconnect?"Reconnect Kroger":"Connect Kroger");
   krogerButton.onclick=krogerConnected?function(){if(typeof status==="function")status("Kroger is connected. Manage your grocery account from this button.","ok")}:function(){if(typeof window.connectKroger==="function")window.connectKroger()};
  }
  var heroCta=$("heroPrimaryCta"),trust=document.querySelector(".heroTrustLine"),gate=$("planningGate");
