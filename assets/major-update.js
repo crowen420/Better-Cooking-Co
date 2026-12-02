@@ -180,7 +180,7 @@ function ensureFeatureDirectory(){
   '<article class="cbToolCard"><div class="cbToolIcon">⭐</div><div class="eyebrow">SHARE YOUR FAVORITES</div><h3>Community ratings</h3><p>Rate and review recipes, and save the meals you want to make again.</p><button class="btn secondary" type="button" data-cb-explore="community">Visit community</button></article>'+
   '<article class="cbToolCard"><div class="cbToolIcon">🎥</div><div class="eyebrow">BUILD YOUR SKILLS</div><h3>Technique video library</h3><p>Open the technique library for lessons published by Cook Better Co.</p><button class="btn secondary" type="button" data-cb-explore="techniques">Open techniques</button></article>'+
  '</div>';
- return ensureFeatureSection("cbFeatureDirectory",$("featureStrip")||$("hero"),markup);
+ return ensureFeatureSection("cbFeatureDirectory",$("planningStart")||$("recipes"),markup);
 }
 var activeFeatureNode=null,activeFeaturePlaceholder=null;
 function ensureFeaturePage(){
@@ -484,15 +484,13 @@ function syncNavControls(){
   krogerButton.onclick=krogerConnected?function(){if(typeof status==="function")status("Kroger is connected. Manage your grocery account from this button.","ok")}:function(){if(typeof window.connectKroger==="function")window.connectKroger()};
  }
  var heroCta=$("heroPrimaryCta"),trust=document.querySelector(".heroTrustLine"),gate=$("planningGate");
- if(heroCta){
-  if(currentCustomer){heroCta.style.display="none"}
-  else{heroCta.style.display="inline-flex";heroCta.textContent="Create your free account";heroCta.onclick=function(){window.openAccount()}}
- }
- if(trust)trust.style.display="none";
+ // The hero button always leads to the goal picker; sign-in lives in the top navigation.
+ if(heroCta)heroCta.style.display="inline-flex";
+ if(trust)trust.style.display=currentCustomer?"none":"";
  // Connection and sign-in prompts live only in the top navigation.
  if(gate)gate.style.display="none";
  var planningSteps=document.querySelector(".planningSteps");
- if(planningSteps)planningSteps.innerHTML='<div class="planningStep"><b>01</b><span>Choose meals</span></div><div class="planningStep"><b>02</b><span>Learn as you cook</span></div><div class="planningStep"><b>03</b><span>Shop your list</span></div>';
+ if(planningSteps)planningSteps.innerHTML='<div class="planningStep"><b>1</b><span><strong>Pick a recipe</strong><small>Browse by photo, category, or the kind of night it is.</small></span></div><div class="planningStep"><b>2</b><span><strong>Scale it to your table</strong><small>Quantities update for the number of people you are feeding.</small></span></div><div class="planningStep"><b>3</b><span><strong>Send it to your cart</strong><small>Every ingredient goes to a grocery cart at a store near you.</small></span></div>';
  var homeAccount=$("account");if(homeAccount)homeAccount.style.display="none";
  var learnSection=$("learn");if(learnSection&&!learnSection.dataset.cbFeaturePage)learnSection.style.display="none";
  var combos=$("smartCombosSection");if(combos&&!combos.dataset.cbFeaturePage)combos.style.display="none";
