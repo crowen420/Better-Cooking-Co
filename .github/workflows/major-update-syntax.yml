@@ -6,6 +6,7 @@ on:
   pull_request:
     branches:
       - main
+      - cook-better-major-update
   workflow_dispatch:
 jobs:
   syntax:
@@ -33,3 +34,5 @@ jobs:
           });
           NODE
           for script in /tmp/cook-better-inline-*.js; do node --check "$script"; done
+      - name: Run regression tests
+        run: node --test tests/*.test.js

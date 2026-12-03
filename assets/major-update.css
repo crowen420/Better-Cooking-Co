@@ -169,3 +169,241 @@
 .cbGroceryPairingBody strong{font-size:16px}
 @media(max-width:700px){#cbEquipmentChoices{grid-template-columns:repeat(2,minmax(0,1fr))}.cbAdminDashHead{display:block}.cbAdminRange{margin-top:15px}.cbAdminReviewHead{display:block}.cbSwapCard,.swapCard{grid-template-columns:88px minmax(0,1fr)}.cbGroceryPairingBody{grid-template-columns:82px minmax(0,1fr)}}
 @media(max-width:480px){.onboardDismiss{right:10px;top:10px;padding:7px 9px}.onboardDismiss span{display:none}.cbGroceryPairing{padding:13px}.cbGroceryPairingBody{grid-template-columns:1fr}.cbGroceryPairingBody img{width:100%;max-height:150px;object-fit:cover}}
+
+/* ===== December 2026 polish pass: layout, readability and mobile usability =====
+   Keeps the existing charcoal / orange / gold identity; only adjusts hierarchy and fixes. */
+
+/* Legal pages: previously had no styles, so the policy text and a "Close" button
+   showed inline at the bottom of every page instead of in a dialog. */
+.legalModal{position:fixed;inset:0;z-index:2200;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.72);backdrop-filter:blur(6px)}
+.legalModal.open{display:flex}
+.legalBox{position:relative;width:min(760px,100%);max-height:86vh;overflow:auto;padding:26px 28px 30px;background:#111416;border:1px solid #373c42;border-radius:20px;box-shadow:var(--shadow)}
+.legalBox>.btn{position:sticky;top:0;float:right;margin:-6px -8px 10px 12px;padding:9px 14px;font-size:12px;z-index:2}
+
+/* Navigation: menu button for tablets and phones. */
+.cbMenuBtn{display:none;width:44px;height:44px;flex:0 0 44px;border-radius:12px;border:1px solid #34393f;background:#111416;cursor:pointer;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0}
+.cbMenuBtn span{display:block;width:18px;height:2px;border-radius:2px;background:#f2f3f4;transition:transform .2s,opacity .2s}
+.cbMenuOpen .cbMenuBtn span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.cbMenuOpen .cbMenuBtn span:nth-child(2){opacity:0}
+.cbMenuOpen .cbMenuBtn span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+.cbMobileMenu{position:absolute;top:100%;left:0;right:0;padding:12px 5% 18px;background:rgba(7,8,9,.98);border-bottom:1px solid rgba(255,181,46,.18);box-shadow:0 24px 40px rgba(0,0,0,.55)}
+.cbMobileMenu[hidden]{display:none}
+.cbMobileMenuLinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cbMobileMenuLinks button{min-height:46px;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid #2a2f34;background:#111416;color:#eef0f2;font-weight:800;font-size:15px;cursor:pointer}
+.cbMobileMenuLinks button:hover,.cbMobileMenuLinks button:focus-visible{border-color:var(--gold);color:var(--gold);outline:none}
+.cbMobileMenuActions{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+.cbMobileMenuActions .btn{min-height:46px}
+.cbMobileMenuActions:empty{display:none}
+@media(max-width:1050px){.cbMenuBtn{display:inline-flex}.navactions{margin-left:auto;align-items:center}}
+@media(max-width:650px){.nav{gap:10px;padding:8px 4%}.navactions{gap:7px}.navactions .krogerBtn{padding:10px 12px;font-size:13px}}
+@media(max-width:380px){.navactions .krogerBtn #krogerBtnText{font-size:12px}}
+
+/* Recipe cards: keep the photo in full colour even for member recipes, and show
+   what the dish is (category, servings, ingredients) without needing hover. */
+.recipe.locked .recipeImg{filter:saturate(.9) brightness(.86)}
+.recipeLockOverlay{place-items:start end;padding:12px;background:linear-gradient(180deg,rgba(0,0,0,.35),transparent 45%)}
+.recipeLockBadge{padding:6px 10px;font-size:11px;background:rgba(10,11,12,.82);border-color:rgba(255,181,46,.55);color:#ffd27a;letter-spacing:.02em}
+.recipeTitleBar{display:flex;flex-direction:column;gap:7px}
+.recipeCardMeta{display:flex;flex-wrap:wrap;gap:6px 12px;color:#9ea5ac;font-size:12px;font-weight:650}
+.recipeCardMeta span:first-child{color:#ffc34b}
+.recipeCardMeta span+span:before{content:"·";margin-right:12px;color:#565c62}
+@media(hover:none){.recipeHoverDetails .tag{display:none}.recipeHoverDetails{background:linear-gradient(0deg,rgba(7,8,9,.92),rgba(7,8,9,0));padding-top:40px}}
+.moreRecipesMenu summary{justify-content:center;gap:10px;color:var(--gold)}
+.moreRecipesMenu summary>span:first-child{display:none}
+.moreRecipesMenu[open] summary .moreRecipesMeta{font-size:0}
+.moreRecipesMenu[open] summary .moreRecipesMeta:after{content:"Show fewer recipes";font-size:14px}
+.moreRecipesMeta{font-size:14px;color:inherit;font-weight:900}
+
+/* Spotlight: one or two featured recipes fill the row instead of leaving a gap. */
+#spotlightGrid[data-count="1"],#spotlightGrid[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+#spotlightGrid[data-count="1"] .recipeTileVisual,#spotlightGrid[data-count="2"] .recipeTileVisual{height:300px}
+#spotlightGrid[data-count="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:650px){#spotlightGrid[data-count]{grid-template-columns:1fr}#spotlightGrid[data-count] .recipeTileVisual{height:220px}}
+
+/* Phones: the toolkit and feature cards were full-height stacks (about five screens of scrolling).
+   Make them compact two-column tiles. */
+@media(max-width:650px){
+  .featureStrip{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:-40px}
+  .featureStrip .feature{padding:14px 13px;border-radius:13px}
+  .featureStrip .feature strong{font-size:14px}
+  .featureStrip .feature span{font-size:12px;line-height:1.35}
+  .cbToolGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .cbToolCard{padding:14px 13px;border-radius:14px}
+  .cbToolCard .cbToolIcon{width:34px;height:34px;font-size:17px;margin-bottom:8px}
+  .cbToolCard .eyebrow{font-size:9px;letter-spacing:.12em}
+  .cbToolCard h3{font-size:15px;line-height:1.25;margin:6px 0}
+  .cbToolCard p{display:none}
+  .cbToolCard .btn{margin-top:10px;padding:10px 8px;font-size:12px}
+  .recipeTileVisual{height:210px}
+  .hero h1{font-size:44px;line-height:1.02}
+}
+
+/* Recipe page: side cards no longer stretch into tall empty boxes, and the locked
+   video placeholder is a reasonable size. */
+.detailGrid>*{align-self:start}
+.specialVideo.videoLocked{min-height:240px;aspect-ratio:auto;display:flex;align-items:center;justify-content:center;text-align:center;padding:28px;background:radial-gradient(circle at 50% 30%,rgba(255,107,22,.16),transparent 60%),#0c0e10}
+.recipeHero .paywallStatus{display:inline-flex;align-items:center;padding:8px 12px;border-radius:999px;font-size:12px}
+
+/* Readability: lift low-contrast secondary text slightly. */
+.muted{color:#b2b8be}
+.cbToolCard p{color:#b9bfc5}
+
+/* Keyboard focus that is visible on the dark background. */
+.btn:focus-visible,.navlinks a:focus-visible,.cbToolCard .btn:focus-visible,.featureStrip .feature:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* Recipe page community panel spans the full width; review inputs match the site's fields. */
+#cbRecipeCommunity{grid-column:1/-1}
+.cbReviewForm textarea,.cbReviewForm select{width:100%;font:inherit;font-size:14px;color:#f2f3f4;background:#0c0f10;border:1px solid #30353a;border-radius:12px;padding:11px 12px}
+.cbReviewForm textarea:focus,.cbReviewForm select:focus{outline:none;border-color:var(--gold)}
+.cbReviewForm .btn{justify-self:start}
+.nutritionBox small{display:block;font-size:11px;line-height:1.3}
+
+/* Anchored sections land below the sticky header instead of under it. */
+#recipes,#cbFeatureDirectory,#learn,#account,#planningStart,#spotlightSection,#top{scroll-margin-top:92px}
+.moreRecipesMeta{margin:0!important}
+@media(min-width:651px){.cbReviewForm{grid-template-columns:220px 1fr}}
+
+/* Admin recipe editor: actions become one tidy toolbar under each recipe (they were squeezed
+   into the 28px checkbox column), and bare inputs use the dark field style. */
+#developerPage input:not([type=checkbox]):not([type=radio]):not([type=file]),#developerPage select,#developerPage textarea{background:#0a0d0f;color:#f2f3f4;border:1px solid #343a40;border-radius:10px;padding:9px 11px;font:inherit;font-size:13px;min-width:0}
+#developerPage input:not([type=checkbox]):not([type=radio]):not([type=file]):focus,#developerPage select:focus,#developerPage textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,181,46,.12)}
+#developerPage .devRecipeRow>div:nth-of-type(2) input{width:100%;margin-top:6px}
+#devRecipeSearch{min-width:220px}
+.devRecipeRow .devActions{grid-column:2/-1!important;display:flex!important;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 12px}
+.devRecipeRow .devActions label{white-space:nowrap}
+.devRecipeRow .devActions .tiny{white-space:nowrap}
+.devRecipeRow .devActions .saveOneRecipe{margin-left:auto;padding:10px 16px}
+.devRecipeRow .devActions .devDeleteRecipe{padding:10px 14px}
+.devRecipeRow .devUploadPreview{max-width:120px;border-radius:10px}
+.devTabs{gap:6px}
+.devTab{padding:10px 14px;font-size:13px}
+@media(max-width:650px){.devRecipeRow .devActions{grid-column:2!important}.devRecipeRow .devActions .saveOneRecipe,.devRecipeRow .devActions .devDeleteRecipe{margin-left:0;flex:1 1 100%}#devRecipeSearch{min-width:0;width:100%}}
+.newRecipeAccordion>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;cursor:pointer;padding:14px 16px;border:1px dashed rgba(255,181,46,.45);border-radius:14px;background:rgba(255,181,46,.05);color:var(--gold);font-weight:900;list-style:none}
+.newRecipeAccordion>summary::-webkit-details-marker{display:none}
+.newRecipeAccordion>summary small{color:#aeb4ba;font-weight:600}
+@media(max-width:650px){#developerPage .devGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#developerPage .devStat{padding:14px}#developerPage .devStat strong{font-size:22px}#developerPage .devStat small{font-size:11px}}
+
+/* ===== December 2026 homepage makeover =====
+   Cinematic hero with a kitchen-ticket feature card, inline goal picker,
+   photo-first recipe cards, and quieter supporting bands. Brand orange/gold kept. */
+:root{--cbDisplay:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;--cbMono:"JetBrains Mono",ui-monospace,Menlo,monospace;--cbPaper:#f3ead9;--cbInk:#1b140e}
+#homeMain .eyebrow{font-family:var(--cbMono);font-weight:600;letter-spacing:.14em}
+#homeMain h2,.cbPicker h2{font-family:var(--cbDisplay);font-weight:800;text-transform:uppercase;letter-spacing:.005em;line-height:.95;text-wrap:balance}
+#homeMain .sectionHead h2,#homeMain .cbSectionIntro h2,#homeMain .planningIntro h2,.cbPicker h2,.cbMemberBand h2{font-size:clamp(40px,5.4vw,68px)}
+
+/* hero */
+#top.hero{min-height:min(760px,88vh);align-items:flex-end;padding:120px 7% 64px}
+#top.hero:not([style*="background-image"]){background:linear-gradient(90deg,rgba(14,12,11,.95) 0%,rgba(14,12,11,.72) 42%,rgba(14,12,11,.08) 78%),url("https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=2000&q=80") center/cover}
+#top.hero:after{height:220px}
+.cbHeroGrid{position:relative;z-index:2;width:100%;max-width:1320px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:48px;align-items:end}
+#top .heroContent{max-width:720px}
+#top h1{font-family:var(--cbDisplay);font-weight:900;text-transform:uppercase;font-size:clamp(64px,10.5vw,148px);line-height:.84;letter-spacing:0;margin:18px 0 22px}
+#top h1 span{color:var(--orange);display:inline-block}
+#top p{font-size:19px;color:#e4d9cc;max-width:32em}
+#top .actions{align-items:center;gap:16px}
+#top .heroTrustLine{margin:0;color:#b9ad9f;font-size:14px}
+#heroPrimaryCta{padding:16px 28px;font-size:16px}
+
+/* kitchen ticket */
+.cbTicket{justify-self:end;width:min(320px,100%);background:var(--cbPaper);color:var(--cbInk);border-radius:3px;padding:18px 20px 20px;font:500 12.5px/1.6 var(--cbMono);box-shadow:0 30px 60px rgba(0,0,0,.5);transform:rotate(2deg);position:relative;transition:transform .25s}
+.cbTicket:hover{transform:rotate(0deg) translateY(-4px)}
+.cbTicket::before,.cbTicket::after{content:"";position:absolute;left:0;right:0;height:10px;background:radial-gradient(circle at 6px -2px,transparent 6px,var(--cbPaper) 6.5px) 0 0/12px 10px repeat-x}
+.cbTicket::before{top:-9px;transform:rotate(180deg)}.cbTicket::after{bottom:-9px}
+.cbTicketTop{display:flex;justify-content:space-between;letter-spacing:.08em;color:#6b5a45}
+.cbTicket b{display:block;font:800 28px/1 var(--cbDisplay);text-transform:uppercase;margin:8px 0}
+.cbTicket p{font:500 12.5px/1.5 var(--cbMono)!important;color:#4a3d2f!important;margin:0 0 8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cbTicketRow{display:flex;justify-content:space-between;border-top:1px dashed #b9a98f;padding-top:5px;margin-top:5px}
+.cbTicketUp{display:block;width:100%;margin-top:14px;border:0;border-radius:2px;background:var(--cbInk);color:var(--gold);padding:9px;font:600 12px/1 var(--cbMono);letter-spacing:.16em;cursor:pointer}
+.cbTicketUp:hover{background:#000}
+
+/* hide the old feature strip; the picker does its job */
+#homeMain #featureStrip{display:none!important}
+
+/* goal picker */
+.cbPicker{padding-top:64px;padding-bottom:8px}
+.cbPickerHead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px 40px;margin-bottom:24px}
+.cbPickerHead h2{margin:8px 0 0}
+.cbPickerHead p{color:var(--muted);max-width:28em;margin:0;line-height:1.6}
+.cbGoals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.cbGoal{text-align:left;background:#141210;border:1px solid #2f2823;border-radius:18px;padding:18px;display:grid;gap:6px;color:var(--text);cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.cbGoal strong{font:800 24px/1 var(--cbDisplay);text-transform:uppercase}
+.cbGoal span{color:var(--muted);font-size:14px;line-height:1.4}
+.cbGoal:hover{border-color:#6a5240;transform:translateY(-2px)}
+.cbGoal[aria-pressed="true"]{background:linear-gradient(160deg,#3a1c08,#1d130c);border-color:var(--orange)}
+.cbGoal[aria-pressed="true"] strong{color:var(--orange)}
+
+/* recipe browsing */
+#recipes{padding-top:40px}
+.cbChips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin:0 0 16px;scrollbar-width:none}
+.cbChips::-webkit-scrollbar{display:none}
+.cbCatChip{flex:none;border:1px solid #2f2823;background:transparent;border-radius:999px;padding:9px 16px;font-weight:700;font-size:14px;color:var(--muted);cursor:pointer}
+.cbCatChip:hover{color:var(--text);border-color:#6a5240}
+.cbCatChip[aria-pressed="true"]{background:var(--text);color:#0e0c0b;border-color:var(--text)}
+.cbResultLine{display:flex;align-items:center;gap:14px;min-height:0;margin:0 0 14px;font:500 13px/1.2 var(--cbMono);color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.cbResultLine:empty{display:none}
+.cbClear{background:none;border:0;color:var(--gold);font:600 13px var(--cbMono);text-decoration:underline;cursor:pointer;text-transform:none;padding:0}
+.cbEmpty{grid-column:1/-1;color:var(--muted)}
+
+/* photo-first recipe cards */
+#homeMain .recipeGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+#homeMain .recipeTile{position:relative;aspect-ratio:4/5;border-radius:22px;border:0;background:#141210;box-shadow:none;isolation:isolate}
+#homeMain .recipeTileVisual{position:absolute;inset:0;height:auto!important;z-index:-1}
+#homeMain .recipeTileVisual::after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(0deg,rgba(10,8,7,.94) 0%,rgba(10,8,7,.4) 42%,rgba(10,8,7,0) 68%);pointer-events:none}
+#homeMain .recipe.locked .recipeImg{filter:none}
+#homeMain .recipeTitleBar{position:absolute;left:0;right:0;bottom:0;z-index:3;background:none;border:0;padding:22px;display:flex;flex-direction:column-reverse;gap:8px;pointer-events:none}
+#homeMain .recipeTitleBar h3{font:800 clamp(28px,2.6vw,38px)/.95 var(--cbDisplay);text-transform:uppercase;color:#fff;text-wrap:balance}
+#homeMain .recipeCardMeta{font:500 12px/1.2 var(--cbMono);letter-spacing:.06em;text-transform:uppercase;color:#d9cdbf}
+#homeMain .recipeCardMeta span:first-child{color:var(--gold)}
+#homeMain .recipeHoverDetails{display:none}
+#homeMain .recipeLockOverlay{position:absolute;inset:0;z-index:3;display:block;padding:16px;background:none;pointer-events:none}
+#homeMain .recipeLockBadge{display:inline-block;font:600 11px/1 var(--cbMono);letter-spacing:.12em;text-transform:uppercase;padding:7px 10px;border-radius:999px;background:rgba(14,12,11,.75);border:1px solid rgba(255,181,46,.45);color:var(--gold);backdrop-filter:blur(6px)}
+#homeMain .recipeTile:hover{transform:translateY(-4px);box-shadow:0 24px 48px rgba(0,0,0,.5)}
+#homeMain .recipeTile:hover .recipeImg{transform:scale(1.05)}
+#recipeGrid:not([data-filtered="1"])>.recipeTile:first-child{grid-column:span 2;aspect-ratio:auto}
+#recipeGrid:not([data-filtered="1"])>.recipeTile:first-child .recipeTitleBar h3{font-size:clamp(36px,4.2vw,58px)}
+#homeMain .moreRecipesMenu{grid-column:1/-1}
+#spotlightGrid[data-count] .recipeTile{aspect-ratio:16/10}
+
+/* how it works band */
+#planningStart{padding-top:96px;padding-bottom:96px}
+#planningStart .planningIntro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center;border-radius:28px;border:1px solid #2f2823;background:#141210;padding:clamp(26px,4vw,56px)}
+#planningStart .planningIntro p{font-size:16px}
+#planningStart .planningSteps{display:grid;gap:0;margin:0}
+#planningStart .planningStep{display:grid;grid-template-columns:56px 1fr;align-items:start;gap:16px;padding:18px 0;border-top:1px solid #2f2823;font-size:15px}
+#planningStart .planningStep:first-child{border-top:0}
+#planningStart .planningStep b{width:auto;height:auto;background:none;border:0;border-radius:0;font:900 46px/1 var(--cbDisplay);color:var(--orange);place-items:start}
+#planningStart .planningStep strong{display:block;color:var(--text);font-size:18px;margin-bottom:2px}
+#planningStart .planningStep small{color:var(--muted);font-weight:500;font-size:14px;line-height:1.5}
+
+/* toolkit: quieter tiles */
+#cbFeatureDirectory .cbToolCard{background:#141210;border-color:#2f2823;box-shadow:none}
+#cbFeatureDirectory .cbToolIcon{font-size:22px}
+#homeMain #cbFeatureDirectory .cbSectionIntro h2{font-size:clamp(34px,4vw,52px)}
+
+/* membership band */
+.cbMemberBand{padding-top:24px;padding-bottom:110px}
+.cbMemberInner{max-width:1320px;margin:0 auto;border-radius:32px;padding:clamp(28px,5vw,64px);background:radial-gradient(120% 140% at 100% 0%,#4a1f05 0%,#1a110b 45%,#141210 100%);border:1px solid #3d2a1c;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:40px;align-items:center}
+.cbMemberInner p{color:#d8cabb;line-height:1.6;max-width:34em;margin:14px 0 0}
+.cbMemberPrice{font:900 84px/1 var(--cbDisplay);color:var(--gold);margin-bottom:18px}
+.cbMemberPrice small{font:600 16px Inter,system-ui,sans-serif;color:var(--muted);margin-left:6px}
+
+@media(max-width:1050px){
+  .cbHeroGrid,#planningStart .planningIntro,.cbMemberInner{grid-template-columns:1fr}
+  .cbTicket{justify-self:start;transform:rotate(-1.5deg)}
+  .cbGoals{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cbGoals .cbGoal:last-child{grid-column:span 2}
+  #homeMain .recipeGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #recipeGrid:not([data-filtered="1"])>.recipeTile:first-child{grid-column:auto;aspect-ratio:4/5}
+}
+@media(max-width:650px){
+  #top.hero{min-height:0;padding:100px 6% 44px}
+  .cbHeroGrid{gap:30px}
+  #top h1{font-size:clamp(58px,17vw,84px)}
+  #top p{font-size:17px}
+  .cbGoal{padding:14px}.cbGoal strong{font-size:20px}
+  #homeMain .recipeGrid{grid-template-columns:1fr}
+  #homeMain .recipeTile,#recipeGrid:not([data-filtered="1"])>.recipeTile:first-child{aspect-ratio:5/4}
+  #planningStart{padding-top:64px;padding-bottom:64px}
+  .cbMemberPrice{font-size:64px}
+}
+@media(prefers-reduced-motion:reduce){.cbTicket,.cbGoal,#homeMain .recipeTile{transition:none}}
