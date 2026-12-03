@@ -144,7 +144,7 @@ ready(function(){
       ["#spotlightSection .sectionHead"],["#spotlightGrid"],
       ["#recipes .sectionHead"],["#recipes .cbChips"],
       ["#planningStart .planningIntro"],["#planningStart .planningGate"],
-      ["#cbFeatureDirectory .cbSectionIntro"],["#cbFeatureDirectory .cbToolCard",.05],
+      ["#cbFeatureDirectory .cbSectionIntro"],["#cbFeatureDirectory .cbTkTile",.05],
       ["#learn .sectionHead"],[".cbMemberInner"],["footer.footer"]
     ];
     var fold=window.innerHeight*0.92;

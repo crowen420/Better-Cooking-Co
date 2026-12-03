@@ -170,16 +170,8 @@ function ensureFeatureSection(id,after,markup){
 }
 
 function ensureFeatureDirectory(){
- var markup='<div class="cbSectionIntro"><div class="eyebrow">COOK BETTER CO. · EXPLORE</div><h2>More than a recipe list. <span class="accent">Your kitchen toolkit.</span></h2><p>Everything in Cook Better Co. has a place. Choose a tool below to jump into the experience.</p></div><div class="cbToolGrid">'+
-  '<article class="cbToolCard"><div class="cbToolIcon">🥘</div><div class="eyebrow">PLAN SMARTER</div><h3>Smart meal combinations</h3><p>Pair recipes that share ingredients and create one combined grocery list.</p><button class="btn secondary" type="button" data-cb-explore="combinations">Explore combinations</button></article>'+
-  '<article class="cbToolCard"><div class="cbToolIcon">👨‍🍳</div><div class="eyebrow">LEARN BY DOING</div><h3>Guided cooking</h3><p>Open a recipe for step-by-step cooking mode, progress tracking, and built-in timers.</p><button class="btn secondary" type="button" data-cb-explore="guided">Find a recipe</button></article>'+
-  '<article class="cbToolCard"><div class="cbToolIcon">📊</div><div class="eyebrow">KNOW YOUR MEAL</div><h3>Nutrition estimates</h3><p>See estimated calories, protein, carbs, and fat per serving on recipe cards.</p><button class="btn secondary" type="button" data-cb-explore="nutrition">View nutrition</button></article>'+
-  '<article class="cbToolCard"><div class="cbToolIcon">🛒</div><div class="eyebrow">SHOP YOUR STORE</div><h3>Store-aware grocery shopping</h3><p>Choose a ZIP code and Kroger location so product matching uses your selected store.</p><button class="btn secondary" type="button" data-cb-explore="shopping">Build a grocery list</button></article>'+
-  '<article class="cbToolCard"><div class="cbToolIcon">🔁</div><div class="eyebrow">COMPARE PRODUCTS</div><h3>Product substitutions</h3><p>Compare alternatives by product photo, brand, package size, and price.</p><button class="btn secondary" type="button" data-cb-explore="substitutions">Explore swaps</button></article>'+
-  '<article class="cbToolCard"><div class="cbToolIcon">👨‍👩‍👧‍👦</div><div class="eyebrow">COOK TOGETHER</div><h3>Household profiles</h3><p>Create a household or join one with an invite code from your account page.</p><button class="btn secondary" type="button" data-cb-explore="household">Manage household</button></article>'+
-  '<article class="cbToolCard"><div class="cbToolIcon">⭐</div><div class="eyebrow">SHARE YOUR FAVORITES</div><h3>Community ratings</h3><p>Rate and review recipes, and save the meals you want to make again.</p><button class="btn secondary" type="button" data-cb-explore="community">Visit community</button></article>'+
-  '<article class="cbToolCard"><div class="cbToolIcon">🎥</div><div class="eyebrow">BUILD YOUR SKILLS</div><h3>Technique video library</h3><p>Open the technique library for lessons published by Cook Better Co.</p><button class="btn secondary" type="button" data-cb-explore="techniques">Open techniques</button></article>'+
- '</div>';
+ // The toolkit layout and copy live in toolkit.js (window.cbToolDirectory).
+ var markup=typeof window.cbToolDirectory==="function"?window.cbToolDirectory():'<div class="cbSectionIntro"><div class="eyebrow">COOK BETTER CO. · EXPLORE</div><h2>More than a recipe list. <span class="accent">Your kitchen toolkit.</span></h2></div>';
  return ensureFeatureSection("cbFeatureDirectory",$("planningStart")||$("recipes"),markup);
 }
 var activeFeatureNode=null,activeFeaturePlaceholder=null;
@@ -192,7 +184,7 @@ function ensureFeaturePage(){
 function restoreFeatureNode(){
  if(activeFeatureNode&&activeFeaturePlaceholder&&activeFeaturePlaceholder.parentNode){
   activeFeaturePlaceholder.parentNode.insertBefore(activeFeatureNode,activeFeaturePlaceholder);
-  activeFeaturePlaceholder.remove();activeFeatureNode.style.display="none";delete activeFeatureNode.dataset.cbFeaturePage;
+  activeFeaturePlaceholder.remove();activeFeatureNode.style.display=activeFeatureNode.id==="cbHouseholdPanel"?"":"none";delete activeFeatureNode.dataset.cbFeaturePage;
  }
  activeFeatureNode=null;activeFeaturePlaceholder=null;
 }
@@ -201,7 +193,7 @@ function closeFeaturePage(){
  $("homeMain")?.classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});
 }
 async function openFeaturePage(action){
- if(action==="household"){if(typeof window.openAccount==="function")window.openAccount();return}
+ if(action==="household"&&typeof refreshHousehold==="function"){ensureHouseholdPanel();refreshHousehold()}
  if(typeof trackEvent==="function")trackEvent("pageview",{path:"/features/"+encodeURIComponent(action)});
  if(action==="techniques"){
   if(typeof window.openTechniqueLibrary==="function")await window.openTechniqueLibrary();
@@ -218,14 +210,23 @@ async function openFeaturePage(action){
   guided:{title:"Guided cooking",subtitle:"Choose a recipe and follow its cooking steps one at a time.",source:"recipes"},
   nutrition:{title:"Nutrition estimates",subtitle:"Explore per-serving estimates on each recipe.",source:"recipes"},
   shopping:{title:"Grocery shopping",subtitle:"Choose a meal and build a store-aware shopping list.",source:"recipes"},
-  substitutions:{title:"Product substitutions",subtitle:"Compare product alternatives, package sizes, and prices.",source:"recipes"}
+  substitutions:{title:"Swaps and substitutions",subtitle:"What to use when you're out of something, and how to compare products at your store.",source:"recipes"},
+  household:{title:"Your household",subtitle:"Share one Cook Better kitchen with the people you cook for.",source:"cbHouseholdPanel"}
  };
  var c=config[action];if(!c)return;
+ c.title={guided:"Guided cooking",nutrition:"Nutrition at a glance",shopping:"From recipe to grocery cart"}[action]||c.title;
+ c.subtitle={guided:"Preview any recipe step by step, then cook along with timers and a progress bar.",nutrition:"Compare estimated calories, protein, carbs and fat for every recipe.",shopping:"Pick a meal, scale it to your table, and send it to your Kroger cart at the store you choose."}[action]||c.subtitle;
  var source=$(c.source);if(!source)return;
  closeFeaturePage();
  var page=ensureFeaturePage();page.innerHTML='<div class="cbFeaturePageInner"><div class="cbFeaturePageHead"><button class="btn secondary" type="button" data-cb-back>← Back to Home</button><div class="eyebrow">COOK BETTER CO. · EXPLORE</div><h1>'+esc(c.title)+'</h1><p class="muted">'+esc(c.subtitle)+'</p></div><div class="cbFeaturePageContent" id="cbFeaturePageContent"></div></div>';
  var content=$("cbFeaturePageContent");
- if(action==="guided"||action==="nutrition"||action==="shopping"||action==="substitutions"){
+ var tool=window.cbToolPages&&window.cbToolPages[action];
+ if(tool){
+  var toolHost=document.createElement("div");toolHost.className="cbTkPage";toolHost.dataset.tkPage=action;content.appendChild(toolHost);tool.render(toolHost);
+ }
+ if(tool&&c.source==="recipes"){
+  // the tool page replaces the old copy of the recipe grid
+ }else if(action==="guided"||action==="nutrition"||action==="shopping"||action==="substitutions"){
   var recipeGrid=$("recipeGrid");
   if(recipeGrid){var intro=document.createElement("div");intro.className="cbFeaturePageHint";intro.textContent=action==="guided"?"Open a recipe and choose Guided Cooking Mode.":action==="nutrition"?"Open a recipe and select its Nutrition option.":action==="shopping"?"Open a recipe and build your grocery list.":"Open a recipe, build its grocery list, and choose Swap beside an item.";content.appendChild(intro);var grid=recipeGrid.cloneNode(true);grid.removeAttribute("id");content.appendChild(grid)}
  }else{
@@ -235,6 +236,13 @@ async function openFeaturePage(action){
  $("homeMain")?.classList.add("hidden");page.style.display="block";page.classList.add("open");window.scrollTo({top:0,behavior:"smooth"});
 }
 function handleExploreAction(action){openFeaturePage(action)}
+// Leaving a toolkit page through the nav (logo, Recipes, a recipe card, membership...) used to leave
+// the feature page showing on top of the next page. Close it quietly first.
+function closeFeaturePageQuietly(){var page=$("cbFeaturePage");if(!page||!page.classList.contains("open"))return;restoreFeatureNode();page.classList.remove("open");page.innerHTML="";page.style.display="none";$("homeMain")?.classList.remove("hidden")}
+["showHome","openRecipePage","openSubscription","openAccountPage","openDeveloperPage"].forEach(function(name){
+ var base=window[name];if(typeof base!=="function")return;
+ window[name]=function(){closeFeaturePageQuietly();return base.apply(this,arguments)};
+});
 
 
 function renderSmartCombos(){

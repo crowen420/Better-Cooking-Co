@@ -152,8 +152,9 @@
 
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=JetBrains+Mono:wght@500;600&display=swap">
-<link rel="stylesheet" href="/assets/major-update.css?v=20261202-2">
+<link rel="stylesheet" href="/assets/major-update.css?v=20261203-1">
 <link rel="stylesheet" href="/assets/polish.css?v=20261203-1">
+<link rel="stylesheet" href="/assets/toolkit.css?v=20261203-1">
 <script src="/assets/polish.js?v=20261203-1"></script>
 </head>
 <body>
@@ -677,5 +678,6 @@ loadRecipeOverrides().then(()=>Promise.all([checkAccount(),checkKroger()])).then
 $("accountPassword")?.addEventListener("input",updatePasswordMatch);
 $("accountPasswordConfirm")?.addEventListener("input",updatePasswordMatch);$("newPasswordConfirm")?.addEventListener("input",()=>{const a=$("newPassword").value,b=$("newPasswordConfirm").value,m=$("newPasswordMatch");if(!b){m.textContent='';m.className='passwordHint'}else if(a===b){m.textContent='✓ Passwords match';m.className='passwordHint match'}else{m.textContent='Passwords do not match';m.className='passwordHint noMatch'}});window.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.modal.open').forEach(x=>x.classList.remove('open'));$('legalModal').classList.remove('open')}});
 </script>
-<script src="/assets/major-update.js?v=20261202-2"></script>
+<script src="/assets/toolkit.js?v=20261203-1"></script>
+<script src="/assets/major-update.js?v=20261203-1"></script>
 </body></html>
