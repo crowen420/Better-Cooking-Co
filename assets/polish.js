@@ -134,30 +134,83 @@ ready(function(){
   var chipBox=document.getElementById("cbCategoryChips");
   if(chipBox&&window.MutationObserver)new MutationObserver(chipEdges).observe(chipBox,{childList:true});
 
-  /* ---------- Scroll reveal for home sections below the fold ---------- */
+  /* ---------- Scroll reveal: sections and recipe cards fade up every time they come into view ---------- */
   if(!reduceMotion&&"IntersectionObserver" in window){
-    var io=new IntersectionObserver(function(entries){
-      entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add("cbIn");io.unobserve(en.target)}});
+    // One observer shows things once they are a little way onto the screen,
+    // the other resets them once they are fully off it, so the fade plays again.
+    var showIO=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){if(en.isIntersecting){en.target.classList.remove("cbOut");en.target.classList.add("cbIn")}});
     },{rootMargin:"0px 0px -8% 0px",threshold:.08});
+    var hideIO=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){if(!en.isIntersecting&&en.target.classList.contains("cbIn")){en.target.classList.add("cbOut");en.target.classList.remove("cbIn")}});
+    },{threshold:0});
+    function arm(el,delay){
+      if(el._cbArmed)return;el._cbArmed=1;
+      var r=el.getBoundingClientRect(),visible=r.height>0&&r.top<window.innerHeight*.92&&r.bottom>0;
+      el.classList.add("cbReveal");
+      if(delay)el.style.setProperty("--cbDelay",delay+"s");
+      if(visible)el.classList.add("cbIn"); // already on screen: never hide it
+      showIO.observe(el);hideIO.observe(el);
+    }
     var groups=[
       ["#cbPicker .cbPickerHead"],["#cbPicker .cbGoal",.06],
-      ["#spotlightSection .sectionHead"],["#spotlightGrid"],
-      ["#recipes .sectionHead"],["#recipes .cbChips"],
+      ["#spotlightSection .sectionHead"],["#spotlightGrid>.recipeTile",.06],
+      ["#recipes .sectionHead"],["#recipes .cbChips"],["#recipeGrid>.recipeTile","cols"],["#recipeGrid>.moreRecipesMenu"],
       ["#planningStart .planningIntro"],["#planningStart .planningGate"],
       ["#cbFeatureDirectory .cbSectionIntro"],["#cbFeatureDirectory .cbTkTile",.05],
       ["#learn .sectionHead"],[".cbMemberInner"],["footer.footer"]
     ];
-    var fold=window.innerHeight*0.92;
-    groups.forEach(function(g){
-      var els=document.querySelectorAll(g[0]),step=g[1]||0,k=0;
-      els.forEach(function(el){
-        var r=el.getBoundingClientRect();
-        if(r.top<fold&&r.bottom>0)return; // already on screen: never hide it
-        el.classList.add("cbReveal");
-        if(step)el.style.setProperty("--cbDelay",(Math.min(k++,6)*step)+"s");
-        io.observe(el);
+    function armAll(){
+      groups.forEach(function(g){
+        var k=0;
+        document.querySelectorAll(g[0]).forEach(function(el){
+          // Cards in the same row fade in one after another, left to right
+          var d=g[1]==="cols"?(Math.round(el.offsetLeft/Math.max(1,el.offsetWidth))%4)*.07:g[1]?Math.min(k++,6)*g[1]:0;
+          arm(el,d);
+        });
       });
-    });
+    }
+    armAll();
+    // Recipe cards are re-drawn when filters or data change: arm the new ones too
+    var armTimer=0;
+    if(window.MutationObserver)new MutationObserver(function(){clearTimeout(armTimer);armTimer=setTimeout(armAll,30)})
+      .observe(document.getElementById("homeMain")||document.body,{childList:true,subtree:true});
+  }
+
+  /* ---------- Back keeps your place: return to where you were on the home page ---------- */
+  var home=document.getElementById("homeMain");
+  function homeShowing(){
+    if(!home||home.classList.contains("hidden")||!home.offsetParent&&getComputedStyle(home).display==="none")return false;
+    var rp=document.getElementById("recipePage"),fp=document.getElementById("cbFeaturePage"),tl=document.getElementById("techniqueLibrary");
+    if(rp&&rp.classList.contains("open"))return false;
+    if(fp&&fp.classList.contains("open"))return false;
+    if(tl&&tl.style.display==="block")return false;
+    return true;
+  }
+  var homeY=0,leftHome=false;
+  function rememberHome(){if(homeShowing()){homeY=window.scrollY;leftHome=false}}
+  window.addEventListener("scroll",function(){if(homeShowing()&&!leftHome)homeY=window.scrollY},{passive:true});
+  // Note the spot at the moment of the click, before any page change scrolls to the top
+  document.addEventListener("click",rememberHome,true);
+  if(home&&window.MutationObserver){
+    new MutationObserver(function(){if(home.classList.contains("hidden"))leftHome=true}).observe(home,{attributes:true,attributeFilter:["class"]});
+  }
+  function jump(y){
+    var h=document.documentElement,prev=h.style.scrollBehavior;h.style.scrollBehavior="auto";
+    window.scrollTo(0,y);h.style.scrollBehavior=prev;
+  }
+  // Called whenever someone comes back to the home page from another page
+  window.cbReturnHome=function(){
+    leftHome=false;jump(homeY);
+  };
+  if(typeof window.showHome==="function"){
+    var nativeShowHome=window.showHome;
+    window.showHome=function(){
+      var wasHome=homeShowing()&&!leftHome;
+      var out=nativeShowHome.apply(this,arguments);
+      if(!wasHome)window.cbReturnHome(); // a link that then scrolls somewhere else (like "Recipes") still wins
+      return out;
+    };
   }
 
   /* ---------- Toast: show messages that would otherwise appear off-screen ---------- */

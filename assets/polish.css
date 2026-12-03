@@ -7,8 +7,10 @@
 @keyframes cbShimmer{0%{background-position:120% 0}100%{background-position:-120% 0}}
 @keyframes cbFadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @keyframes cbFadeIn{from{opacity:0}to{opacity:1}}
-@keyframes cbTicketIn{from{opacity:0;transform:translateY(-26px) rotate(6deg)}to{opacity:1;transform:rotate(2deg)}}
-@keyframes cbPop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+/* Entrance animations move with translate/scale/rotate, never transform. That way they never fight
+   the hover lift (which uses transform), and leaving a card or the ticket never restarts them. */
+@keyframes cbTicketIn{from{opacity:0;translate:0 -26px;rotate:4deg}to{opacity:1;translate:0 0;rotate:0deg}}
+@keyframes cbPop{from{opacity:0;translate:0 14px;scale:.97}to{opacity:1;translate:0 0;scale:1}}
 @keyframes cbSlideDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
 @keyframes cbSpin{to{transform:rotate(360deg)}}
 
@@ -35,7 +37,6 @@ body.cbMenuShade::after{content:"";position:fixed;inset:0;z-index:49;background:
   #top .heroContent>:nth-child(3){animation-delay:.16s}
   #top .heroContent>:nth-child(4){animation-delay:.24s}
   #top .cbTicket{animation:cbTicketIn .8s .35s var(--cbEase) both}
-  #top .cbTicket:hover{animation:none;opacity:1}
 }
 
 /* ---------- Recipe photos: shimmer while loading, fade in, branded fallback ---------- */
@@ -71,8 +72,13 @@ html:not(.cbBooting) #recipeGrid.cbJustLoaded>.recipeTile{animation:cbPop .5s va
 #recipeGrid.cbDeal>.recipeTile:nth-child(n+7),#recipeGrid.cbJustLoaded>.recipeTile:nth-child(n+7){animation-delay:.24s}
 
 /* ---------- Scroll reveal (only for things below the fold when the page opens) ---------- */
-.cbReveal{opacity:0;transform:translateY(26px);transition:opacity .7s var(--cbEase),transform .7s var(--cbEase);transition-delay:var(--cbDelay,0s)}
-.cbReveal.cbIn{opacity:1;transform:none}
+.cbReveal{opacity:0;translate:0 26px;transition:opacity .7s var(--cbEase),translate .7s var(--cbEase);transition-delay:var(--cbDelay,0s)}
+.cbReveal.cbIn{opacity:1;translate:0 0}
+/* Leaving the screen resets instantly (no one sees it), so the fade plays again next time */
+.cbReveal.cbOut{transition:none}
+/* Recipe cards keep their hover lift while they fade in */
+#homeMain .recipeTile.cbReveal{transition:opacity .6s var(--cbEase) var(--cbDelay,0s),translate .6s var(--cbEase) var(--cbDelay,0s),transform .25s,box-shadow .25s,border-color .25s}
+#homeMain .recipeTile.cbReveal.cbOut{transition:transform .25s,box-shadow .25s,border-color .25s}
 
 /* ---------- Chips: fade the edge when there are more to scroll ---------- */
 .cbChips{scroll-snap-type:x proximity}
@@ -156,8 +162,16 @@ html:not(.cbBooting) #recipeGrid.cbJustLoaded>.recipeTile{animation:cbPop .5s va
 @media(max-width:1050px) and (min-width:651px){#homeMain .moreRecipesBody .recipeGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 @media(prefers-reduced-motion:reduce){
-  .cbReveal{opacity:1!important;transform:none!important;transition:none!important}
+  .cbReveal{opacity:1!important;translate:none!important;transition:none!important}
   .recipeTileVisual,html.cbBooting #recipeGrid>.recipeTile{animation:none!important}
   #recipeGrid.cbDeal>.recipeTile,#recipeGrid.cbJustLoaded>.recipeTile{animation:none!important}
   .recipeImg.cbImgReady,.cbToast,.cbMobileMenu:not([hidden]){transition:none;animation:none}
 }
+
+/* The grocery page shows its own progress, so skip the duplicate pop-up message while it runs */
+body:has(.cbShop.cbIsLoading) .cbToast{display:none}
+
+/* Cookie notice: the button no longer runs off the edge on phones */
+@media(max-width:650px){.cookieNotice{left:12px;right:12px;bottom:12px;flex-direction:column;align-items:stretch;gap:12px}.cookieNotice>*{min-width:0}.cookieNotice button,.cookieNotice .btn{width:100%}}
+/* Phone nav when signed in: Admin and Rewards live in the menu, so the bar no longer runs off the screen */
+@media(max-width:650px){.navactions #developerNav,.navactions #navRewardsBtn{display:none!important}.navactions{min-width:0}}

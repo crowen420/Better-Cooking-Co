@@ -190,7 +190,8 @@ function restoreFeatureNode(){
 }
 function closeFeaturePage(){
  restoreFeatureNode();var page=$("cbFeaturePage");if(page){page.classList.remove("open");page.innerHTML="";page.style.display="none"}
- $("homeMain")?.classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});
+ $("homeMain")?.classList.remove("hidden");
+ if(typeof window.cbReturnHome==="function")window.cbReturnHome();else window.scrollTo({top:0,behavior:"smooth"});
 }
 async function openFeaturePage(action){
  if(action==="household"&&typeof refreshHousehold==="function"){ensureHouseholdPanel();refreshHousehold()}
