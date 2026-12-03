@@ -20,6 +20,7 @@ jobs:
         run: |
           node --check api/index.js
           node --check assets/major-update.js
+          node --check assets/polish.js
           node - <<'NODE'
           const fs = require('node:fs');
           const html = fs.readFileSync('index.html', 'utf8');
