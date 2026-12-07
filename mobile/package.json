@@ -1,0 +1,21 @@
+{
+  "name": "cook-better-co-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "App Store and Google Play apps for Cook Better Co. They load the live website, so the site and the apps share one codebase and one set of accounts.",
+  "scripts": {
+    "icons": "capacitor-assets generate --ios --android --iconBackgroundColor '#f4ece0' --iconBackgroundColorDark '#f4ece0' --splashBackgroundColor '#0d0f11' --splashBackgroundColorDark '#0d0f11'",
+    "sync": "cap sync",
+    "ios": "cap open ios",
+    "android": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.1.0",
+    "@capacitor/core": "^9.1.0",
+    "@capacitor/ios": "^9.1.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.1.0"
+  }
+}

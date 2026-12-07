@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Cook Better Co.</string>
+    <string name="title_activity_main">Cook Better Co.</string>
+    <string name="package_name">com.cookbetterco.app</string>
+    <string name="custom_url_scheme">com.cookbetterco.app</string>
+</resources>
