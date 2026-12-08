@@ -4,11 +4,10 @@
   "webDir": "www",
   "backgroundColor": "#0d0f11",
   "server": {
-    "url": "https://www.cookbetterco.com",
+    "url": "https://cookbetterco.vercel.app",
     "allowNavigation": [
       "cookbetterco.vercel.app",
       "cookbetterco.com",
-      "www.cookbetterco.com",
       "*.cookbetterco.com",
       "api.kroger.com",
       "*.kroger.com"

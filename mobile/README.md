@@ -1,7 +1,7 @@
 # Cook Better Co. phone apps (App Store + Google Play)
 
 The website and the apps are **one codebase**. These apps are thin native shells that open
-the live site (`https://www.cookbetterco.com`) full screen. That means:
+the live site (`https://cookbetterco.vercel.app`) full screen. That means:
 
 - Change the website, and the apps change too. No app update needed for new recipes, fixes or design changes.
 - Accounts, saved recipes, the weekly meal plan, rewards and the Kroger connection are the same everywhere.
@@ -73,6 +73,6 @@ or a home-screen widget for tonight's meal. Both can be added here without touch
 
 ## Changing things later
 
-- **Different website address**: change `server.url` in `capacitor.config.json` and the "Try again" link in `www/offline.html`, then `npx cap sync` and resubmit. Use the same address as the `KROGER_REDIRECT_URI` setting on Vercel, so Kroger sign-in returns to the app's own address.
+- **Different website address** (for example `https://cookbetterco.com`): change `server.url` in `capacitor.config.json` and the "Try again" link in `www/offline.html`, then `npx cap sync` and resubmit. Use the same address as the `KROGER_REDIRECT_URI` setting on Vercel, so Kroger sign-in returns to the app's own address.
 - **New icon or splash screen:** replace the files in `assets/`, then run `npm run icons` and `npx cap sync`.
 - **App ID** (`com.cookbetterco.app`): pick it before your first upload. It can't change once the app is in a store.
