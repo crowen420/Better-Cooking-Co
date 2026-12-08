@@ -1,0 +1,116 @@
+/* Cook Better Co. app layer: phones, Home Screen installs and the store apps.
+   Everything here is scoped to body.cbApp (or to app-only elements), so the desktop site is unchanged. */
+.cbTabBar,.cbAppPage,.cbWeekStrip,.cbSheetShade,.cbInstall{display:none}
+.cbSr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+:root{--cbTabH:64px;--cbSafeB:env(safe-area-inset-bottom,0px);--cbSafeT:env(safe-area-inset-top,0px);--cbCharcoal:#0d0f11;--cbCard:#15181b;--cbLine:#2b3035;--cbOrange:#ff6b16;--cbGold:#ffb52e;--cbMuted:#a3aab2}
+body.cbApp{background:var(--cbCharcoal);padding-bottom:calc(var(--cbTabH) + var(--cbSafeB))}
+
+/* Compact app header: logo + name. Navigation moves to the tab bar. */
+body.cbApp .nav{height:auto;min-height:60px;padding:calc(6px + var(--cbSafeT)) 16px 6px;gap:10px}
+body.cbApp .brand{min-width:0}
+body.cbApp .brand img{width:44px;height:44px}
+body.cbApp .brandWords strong{font-size:17px}
+body.cbApp .brandWords small{font-size:8px}
+body.cbApp .navlinks,body.cbApp .cbMenuBtn,body.cbApp #accountTopBtn,body.cbApp #developerNav{display:none!important}
+body.cbApp .navactions{margin-left:auto}
+body.cbApp #navKrogerBtn{padding:8px 10px;border-radius:12px;font-size:13px}
+body.cbApp #navKrogerBtn .krogerMark{width:24px;height:24px;font-size:13px}
+body.cbApp #navRewardsBtn{padding:8px 10px;font-size:12px}
+@media(max-width:400px){body.cbApp #navKrogerBtn #krogerBtnText{display:none}body.cbApp #navRewardsBtn span{display:none}}
+
+/* Things fixed to the bottom of the screen sit above the tab bar. */
+body.cbApp .cookieNotice{bottom:calc(var(--cbTabH) + var(--cbSafeB) + 10px)}
+body.cbApp .cbCookOverlay{padding-bottom:var(--cbSafeB)}
+body.cbApp .footer{padding-bottom:30px}
+
+/* ---------- Tab bar ---------- */
+body.cbApp .cbTabBar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:1000;height:calc(var(--cbTabH) + var(--cbSafeB));padding:4px 6px var(--cbSafeB);box-sizing:border-box;background:rgba(17,20,23,.97);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid #23272b}
+.cbTab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;border:0;background:transparent;color:#8f969e;font:inherit;font-size:11px;font-weight:800;letter-spacing:.01em;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:12px}
+.cbTab svg{transition:transform .15s}
+.cbTab:active svg{transform:scale(.9)}
+.cbTab.active{color:var(--cbOrange,#ff6b16)}
+.cbTab:focus-visible{outline:3px solid #ffb52e;outline-offset:-3px}
+/* Hide the tab bar while full-screen cooking or a dialog is up. */
+body.cbApp:has(.cbCookOverlay.open) .cbTabBar,body.cbApp:has(.modal.open) .cbTabBar,body.cbApp:has(.onboardShade.open) .cbTabBar{display:none}
+
+/* ---------- Shared app pieces ---------- */
+.cbIconBtn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;border-radius:12px;border:1px solid #363b40;background:transparent;color:#c9ced3;cursor:pointer}
+.cbIconBtn:disabled{opacity:.35;cursor:default}
+.cbIconBtn:focus-visible,.cbLinkBtn:focus-visible,.cbPlanMeal:focus-visible,.cbPlanAdd:focus-visible,.cbSheetList button:focus-visible,.cbWeekDay:focus-visible{outline:3px solid #ffb52e;outline-offset:2px}
+.cbLinkBtn{border:0;background:none;padding:0;min-height:44px;color:#ffb52e;font:inherit;font-weight:800;cursor:pointer}
+.cbWide{width:100%}
+
+/* ---------- Plan page ---------- */
+.cbAppPage:not([hidden]){display:block;position:fixed;inset:78px 0 0;z-index:40;overflow-y:auto;background:var(--bg,#0c0e10);padding:36px 0 60px}
+body.cbApp .cbAppPage:not([hidden]){display:block;position:fixed;inset:0;z-index:900;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--cbCharcoal);padding:calc(18px + var(--cbSafeT)) 0 calc(var(--cbTabH) + var(--cbSafeB) + 24px)}
+body.cbPlanOpen{overflow:hidden}
+.cbAppPageInner{max-width:640px;margin:0 auto;padding:0 18px;display:flex;flex-direction:column;gap:16px}
+.cbAppHead h1{margin:6px 0 0;font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;text-transform:uppercase;font-size:44px;line-height:.92;letter-spacing:.01em}
+.cbAppHead .accent{color:var(--cbOrange)}
+.cbWeekNav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;color:var(--cbMuted);font-size:14px;font-weight:700}
+.cbTonight{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center;padding:12px;border-radius:20px;background:linear-gradient(135deg,#2a1608,#15181b 70%);border:1px solid #4a2a14}
+.cbTonightPhoto{width:96px;height:96px;border-radius:14px;object-fit:cover;background:#2a1b10}
+.cbTonightBody h2{margin:4px 0 10px;font-size:19px;line-height:1.2}
+.cbTonightActions{display:flex;flex-wrap:wrap;gap:8px}
+.cbTonightActions .btn{padding:11px 14px;font-size:14px}
+.cbPlanList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.cbPlanRow{display:flex;align-items:center;gap:8px;padding:8px;border-radius:16px;background:var(--cbCard);border:1px solid #23272b}
+.cbPlanDay{width:44px;flex:none;text-align:center;display:flex;flex-direction:column;gap:2px}
+.cbPlanDay b{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--cbGold)}
+.cbPlanDay small{font-size:16px;font-weight:800;color:#f4f1ea}
+.cbPlanDay.today small{color:#160b04;background:var(--cbOrange);border-radius:999px;width:28px;height:28px;line-height:28px;margin:0 auto}
+.cbPlanMeal{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:transparent;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:52px}
+.cbPlanMeal span{min-width:0;display:flex;flex-direction:column;gap:2px}
+.cbPlanMeal strong{font-size:15px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cbPlanMeal small{color:var(--cbMuted);font-size:12px}
+.cbPlanThumb{width:52px;height:52px;border-radius:12px;object-fit:cover;flex:none;background:#2a1b10}
+.cbNoPhoto{display:block;background:radial-gradient(circle,#e8b33c 0 30%,#7a5a26 31% 45%,#2a1b10 46%)}
+.cbPlanAdd{flex:1;height:52px;border-radius:12px;border:1px dashed #3d4247;background:transparent;color:#b9bfc6;font:inherit;font-weight:800;cursor:pointer}
+.cbPlanNote{margin:0;color:var(--cbMuted);font-size:13px;line-height:1.5}
+.cbPlanNote .cbLinkBtn{min-height:0;text-decoration:underline}
+
+/* ---------- Recipe picker sheet ---------- */
+body.cbApp .cbSheetShade:not([hidden]),.cbSheetShade:not([hidden]){display:flex;position:fixed;inset:0;z-index:1200;align-items:flex-end;background:rgba(4,4,4,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.cbSheet{width:100%;max-width:560px;margin:0 auto;max-height:82vh;display:flex;flex-direction:column;gap:12px;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box;background:#111417;border:1px solid #2b3035;border-bottom:0;border-radius:22px 22px 0 0;animation:cbSheetUp .22s ease-out}
+@keyframes cbSheetUp{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+.cbSheetHead{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cbSheetHead h2{margin:0;font-size:20px}
+.cbSearch{flex:none;display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;border-radius:14px;background:#1b1f23;border:1px solid var(--cbLine,#2b3035);color:#a3aab2}
+.cbSearch input{flex:1;min-width:0;border:0;background:transparent;color:#f4f1ea;font:inherit;font-size:16px;outline:none}
+.cbSheetList{list-style:none;margin:0;padding:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.cbSheetList button{width:100%;display:flex;align-items:center;gap:12px;padding:8px;border-radius:14px;border:1px solid transparent;background:#15181b;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.cbSheetList button[aria-current]{border-color:#ff6b16}
+.cbSheetList span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cbSheetList small{color:#a3aab2;font-size:12px}
+.cbSheetList em{font-style:normal;font-size:12px;font-weight:800;color:#ff6b16}
+.cbSheetThumb{width:48px;height:48px;border-radius:10px;object-fit:cover;flex:none;background:#2a1b10}
+.cbSheetEmpty{padding:20px;text-align:center;color:#a3aab2}
+
+/* ---------- "Your week" on the app home screen ---------- */
+body.cbApp .cbWeekStrip{display:block;padding-top:22px;padding-bottom:4px}
+.cbWeekHead{display:flex;align-items:center;justify-content:space-between}
+.cbWeekHead h2{margin:0;font-size:26px}
+.cbWeekDays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:6px}
+.cbWeekDay{display:flex;flex-direction:column;align-items:center;gap:7px;min-height:62px;justify-content:center;border-radius:12px;border:1px solid #2b3035;background:#15181b;color:#b9bfc6;font:inherit;cursor:pointer}
+.cbWeekDay b{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px}
+.cbWeekDay i{width:10px;height:10px;border-radius:50%;background:#2f343a}
+.cbWeekDay.has i{background:#ff6b16}
+.cbWeekDay.today{border-color:#ffb52e;color:#ffb52e}
+.cbWeekStrip p{margin:10px 0 0;color:#a3aab2;font-size:14px}
+.cbWeekStrip p strong{color:#f4f1ea}
+
+/* ---------- Install prompt ---------- */
+body.cbApp .cbInstall{display:flex;position:fixed;left:10px;right:10px;bottom:calc(var(--cbTabH) + var(--cbSafeB) + 10px);z-index:950;align-items:center;gap:10px;padding:10px 10px 10px 12px;border-radius:18px;background:#f4ece0;color:#160b04;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.cbInstall img{border-radius:12px;flex:none}
+.cbInstallText{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:14px}
+.cbInstallText small{font-size:12.5px;line-height:1.4;color:#4a3a2c}
+.cbInstallText small svg{vertical-align:-2px}
+.cbInstall .btn{padding:10px 14px;background:#ff6b16;color:#160b04;box-shadow:none}
+.cbInstall .cbIconBtn{border-color:transparent;color:#4a3a2c;width:36px;height:36px}
+body.cbHasInstall .cookieNotice{display:none}
+
+/* Installed app: no "install" nudges, no browser-only chrome. */
+body.cbInstalled .cbInstall{display:none}
+@media (prefers-reduced-motion:reduce){.cbSheet{animation:none}.cbTab svg{transition:none}}
+body.cbApp .cbFeaturePageHead [data-cb-back]{display:none}

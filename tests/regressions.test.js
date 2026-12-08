@@ -220,3 +220,17 @@ test("managers cannot delete recipes", async () => {
   assert.equal(res.statusCode, 403);
   assert.equal(deletedUrl, null);
 });
+
+// ---------- Weekly meal plan shared by the website and the app ----------
+test("meal plan keeps only dated days with recipe ids", () => {
+  const out = t.cleanMealPlan({ updatedAt: "2026-12-07T10:00:00Z", days: { "2026-12-07": "tacos", "monday": "pasta", "2026-12-08": "", "2026-12-09": 42, "2026-12-10": " lasagna " } });
+  assert.deepEqual(out, { updatedAt: "2026-12-07T10:00:00.000Z", days: { "2026-12-07": "tacos", "2026-12-10": "lasagna" } });
+});
+
+test("meal plan can be cleared, and junk is refused", () => {
+  assert.equal(t.cleanMealPlan(null), null);
+  assert.equal(t.cleanMealPlan("tacos"), undefined);
+  assert.equal(t.cleanMealPlan({ days: ["tacos"] }), undefined);
+  const long = t.cleanMealPlan({ days: { "2026-12-07": "x".repeat(500) } });
+  assert.equal(long.days["2026-12-07"].length, 80);
+});

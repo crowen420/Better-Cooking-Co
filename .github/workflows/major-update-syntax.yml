@@ -23,6 +23,9 @@ jobs:
           node --check assets/polish.js
           node --check assets/toolkit.js
           node --check assets/shop.js
+          node --check assets/app.js
+          node --check sw.js
+          node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8'))"
           node - <<'NODE'
           const fs = require('node:fs');
           const html = fs.readFileSync('index.html', 'utf8');

@@ -1,0 +1,23 @@
+{
+  "id": "/",
+  "name": "Cook Better Co.",
+  "short_name": "Cook Better",
+  "description": "Step-by-step recipes, guided cooking with timers, a weekly meal plan, and groceries sent to your Kroger cart.",
+  "start_url": "/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d0f11",
+  "theme_color": "#0d0f11",
+  "categories": ["food", "lifestyle", "education"],
+  "icons": [
+    { "src": "/assets/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/app/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Recipes", "url": "/?source=app&tab=recipes", "icons": [{ "src": "/assets/app/icon-192.png", "sizes": "192x192" }] },
+    { "name": "This week's plan", "url": "/?source=app&tab=plan", "icons": [{ "src": "/assets/app/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Grocery list", "url": "/?source=app&tab=grocery", "icons": [{ "src": "/assets/app/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
