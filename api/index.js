@@ -1,5 +1,4 @@
 const crypto = require("crypto");
-const Anthropic = require("@anthropic-ai/sdk");
 const API = "https://api.kroger.com/v1";
 const TOKEN = `${API}/connect/oauth2/token`;
 const AUTHORIZE = `${API}/connect/oauth2/authorize`;
@@ -166,38 +165,23 @@ return json(res,400,{error:"Invalid reward action."})}
 async function internalOrderReward(req,res){if(req.method!=="POST")return json(res,405,{error:"Method not allowed."});if(!process.env.ORDER_VERIFICATION_SECRET)return json(res,503,{error:"Order verification is not configured."});const b=await body(req),secret=req.headers["x-order-verification-secret"];if(!secret||secret!==process.env.ORDER_VERIFICATION_SECRET)return json(res,403,{error:"Forbidden."});const userId=String(b.userId||""),reference=String(b.orderId||b.referenceId||"");if(!userId||!reference)return json(res,400,{error:"userId and orderId are required."});const p=await profileFor(userId);if(!p)return json(res,404,{error:"Account not found."});const newPoints=await supa("/rest/v1/rpc/award_reward",{method:"POST",body:JSON.stringify({p_user_id:userId,p_action:"order",p_points:25,p_reference:reference})});const fresh=await profileFor(userId);return json(res,200,{customer:publicProfile(fresh),awarded:Math.max(0,Number(newPoints)-Number(p.points||0))})}
 
 function mealSchema(){return{type:"object",additionalProperties:false,properties:{name:{type:"string"},description:{type:"string"},category:{type:"string"},skillLevel:{type:"string",enum:["Beginner","Intermediate","Advanced"]},prepMinutes:{type:"number"},cookMinutes:{type:"number"},ingredients:{type:"array",items:{type:"object",additionalProperties:false,properties:{name:{type:"string"},amount:{type:"number"},unit:{type:"string"},searchTerm:{type:"string"}},required:["name","amount","unit","searchTerm"]}},nutrition:{type:"object",additionalProperties:false,properties:{calories:{type:"number"},protein_g:{type:"number"},carbs_g:{type:"number"},fat_g:{type:"number"}},required:["calories","protein_g","carbs_g","fat_g"]},instructions:{type:"array",items:{type:"string"}},tips:{type:"array",items:{type:"string"}},substitutions:{type:"array",items:{type:"string"}}},required:["name","description","category","skillLevel","prepMinutes","cookMinutes","ingredients","nutrition","instructions","tips","substitutions"]}}
-async function callClaude(prompt){
- if(!process.env.ANTHROPIC_API_KEY)throw new Error("AI is not configured. Add ANTHROPIC_API_KEY in Vercel.");
- const client=new Anthropic();
- const request={
-  model:"claude-opus-5-6",
-  max_tokens:16000,
-  // If a safety check wrongly declines a recipe, the API retries it on another Claude model.
-  betas:["server-side-fallback-2026-07-01"],
-  fallbacks:"default",
-  output_config:{effort:"medium",format:{type:"json_schema",schema:mealSchema()}},
-  messages:[{role:"user",content:prompt}]
+async function callOpenAI(prompt){
+ if(!process.env.OPENAI_API_KEY)throw new Error("AI is not configured. Add OPENAI_API_KEY in Vercel.");
+ const payload={
+  model:process.env.OPENAI_MODEL||"gpt-5.6-luna",
+  input:prompt,
+  text:{format:{type:"json_schema",name:"cook_better_recipe",strict:true,schema:mealSchema()}}
  };
- let r;
- try{
-  r=await client.beta.messages.create(request);
-  // A reply that never matched the schema has to be discarded; asking again can succeed.
-  if(r.stop_reason==="schema_enforcement_failed")r=await client.beta.messages.create(request);
- }catch(e){
-  console.error(e);
-  if(e instanceof Anthropic.AuthenticationError)throw new Error("AI sign-in failed. Check ANTHROPIC_API_KEY in Vercel.");
-  if(e instanceof Anthropic.RateLimitError)throw new Error("AI is busy right now. Please try again in a minute.");
-  if(e instanceof Anthropic.APIError)throw new Error("AI request failed. Please try again.");
-  throw e;
- }
- if(r.stop_reason==="refusal")throw new Error("AI could not create this recipe. Try different preferences.");
- if(r.stop_reason!=="end_turn")throw new Error("AI returned an incomplete recipe. Please try again.");
- const raw=r.content.filter(c=>c.type==="text").pop()?.text;
+ const r=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{Authorization:`Bearer ${process.env.OPENAI_API_KEY}`,"Content-Type":"application/json"},body:JSON.stringify(payload)});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(d.error?.message||"OpenAI request failed.");
+ let raw=d.output_text;
+ if(!raw&&Array.isArray(d.output))for(const item of d.output)for(const c of (item.content||[]))if(c.text){raw=c.text;break}
  if(!raw)throw new Error("AI returned no recipe.");
  try{return JSON.parse(raw)}catch{throw new Error("AI returned an invalid recipe format.")}
 }
-async function aiMeal(req,res){if(req.method!=="POST")return json(res,405,{error:"Method not allowed."});const b=await body(req),prefs=Array.isArray(b.preferences)?b.preferences.slice(0,8):[],servings=Math.min(12,Math.max(1,Number(b.servings||2))),style=String(b.shoppingStyle||"value");if(!prefs.length)return json(res,400,{error:"Choose at least one taste preference first."});try{const meal=await callClaude(`You are Cook Better Co.'s recipe developer. Create a genuinely cookable home recipe for ${servings} servings. Taste preferences: ${prefs.join(", ")}. Grocery preference: ${style}. Prioritize normal U.S. grocery-store ingredients, realistic package sizes, strong flavor, clear technique, and a recipe that can be taught. Avoid alcohol and medical/diet claims. Do not invent impossible quantities. Include concise numbered instructions, practical tips, substitutions, and estimated nutrition per serving. Every ingredient needs a useful plain-English searchTerm for a grocery product search.`);return json(res,200,{meal})}catch(e){return json(res,502,{error:e.message})}}
-async function aiImprove(req,res){if(req.method!=="POST")return json(res,405,{error:"Method not allowed."});const b=await body(req);try{const meal=await callClaude(`You are Cook Better Co.'s senior recipe developer. Improve this recipe without making it complicated. Keep the same core dish, but fix weak ingredient choices, improve flavor balance and cooking technique, make quantities realistic for ${Number(b.servings||4)} servings, and make the instructions teach the cook what to look for. Return the complete improved recipe in the required schema. Original recipe: ${JSON.stringify(b.recipe||{})}`);return json(res,200,{meal})}catch(e){return json(res,502,{error:e.message})}}
+async function aiMeal(req,res){if(req.method!=="POST")return json(res,405,{error:"Method not allowed."});const b=await body(req),prefs=Array.isArray(b.preferences)?b.preferences.slice(0,8):[],servings=Math.min(12,Math.max(1,Number(b.servings||2))),style=String(b.shoppingStyle||"value");if(!prefs.length)return json(res,400,{error:"Choose at least one taste preference first."});try{const meal=await callOpenAI(`You are Cook Better Co.'s recipe developer. Create a genuinely cookable home recipe for ${servings} servings. Taste preferences: ${prefs.join(", ")}. Grocery preference: ${style}. Prioritize normal U.S. grocery-store ingredients, realistic package sizes, strong flavor, clear technique, and a recipe that can be taught. Avoid alcohol and medical/diet claims. Do not invent impossible quantities. Include concise numbered instructions, practical tips, substitutions, and estimated nutrition per serving. Every ingredient needs a useful plain-English searchTerm for a grocery product search.`);return json(res,200,{meal})}catch(e){return json(res,502,{error:e.message})}}
+async function aiImprove(req,res){if(req.method!=="POST")return json(res,405,{error:"Method not allowed."});const b=await body(req);try{const meal=await callOpenAI(`You are Cook Better Co.'s senior recipe developer. Improve this recipe without making it complicated. Keep the same core dish, but fix weak ingredient choices, improve flavor balance and cooking technique, make quantities realistic for ${Number(b.servings||4)} servings, and make the instructions teach the cook what to look for. Return the complete improved recipe in the required schema. Original recipe: ${JSON.stringify(b.recipe||{})}`);return json(res,200,{meal})}catch(e){return json(res,502,{error:e.message})}}
 
 module.exports=async function(req,res){try{const r=route(req);if(r==="stores")return stores(req,res);if(r==="products")return products(req,res);if(r==="auth/kroger")return krogerAuth(req,res);if(r==="auth/kroger/callback")return krogerCallback(req,res);if(r==="auth/status")return json(res,200,{connected:!!(await krogerUserSession(req,res))});if(r==="auth/logout")return logoutKroger(req,res);if(r==="cart/add")return cart(req,res);if(r==="account/signup")return signup(req,res);if(r==="account/login")return login(req,res);if(r==="account/me")return me(req,res);if(r==="account/logout")return logout(req,res);if(r==="account/profile")return updateProfile(req,res);if(r==="account/password")return changePassword(req,res);if(r==="rewards/award")return award(req,res);if(r==="rewards/status")return rewardStatus(req,res);if(r==="rewards/order-completed")return internalOrderReward(req,res);if(r==="ai/meal")return aiMeal(req,res);if(r==="ai/improve")return aiImprove(req,res);if(r==="content/recipes")return publicContent(req,res);if(r==="content/techniques")return publicTechniques(req,res);if(r==="admin/techniques")return adminTechniques(req,res);if(r==="analytics/event")return analyticsEvent(req,res);if(r==="admin/settings")return adminSettings(req,res);if(r==="admin/site-content")return adminSiteContent(req,res);if(r==="admin/media")return adminMediaUpload(req,res);if(r==="admin/media-sign")return adminMediaSign(req,res);if(r==="admin/stats")return adminStats(req,res);if(r==="admin/users")return adminUsers(req,res);if(r==="admin/points")return adminSetPoints(req,res);if(r==="admin/role")return adminSetRole(req,res);if(r==="admin/recipes")return adminRecipes(req,res);if(r==="admin/recipe")return adminRecipeSave(req,res);if(r==="admin/sales")return adminSales(req,res);if(r==="admin/orders")return adminOrders(req,res);if(r==="rewards/pending-purchase")return pendingPurchase(req,res);return json(res,404,{error:"API route not found."})}catch(e){console.error(e);return json(res,500,{error:e.message||"Server error."})}}
 async function logoutKroger(req,res){if(req.method!=="POST")return json(res,405,{error:"Method not allowed."});return json(res,200,{ok:true},{"Set-Cookie":clearCookie(KROGER_SESSION)})}
