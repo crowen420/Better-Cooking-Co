@@ -1,0 +1,177 @@
+/* ===== Finishing polish (December 2026) =====
+   Loading states, motion, and layout clean-up on top of the homepage makeover.
+   Everything here is additive: remove this file and polish.js to go back.
+   Motion is skipped for people who ask their device for reduced motion. */
+
+:root{--cbEase:cubic-bezier(.2,.7,.2,1);--cbShimmer:linear-gradient(100deg,#15120f 20%,#221c16 40%,#2b2219 50%,#221c16 60%,#15120f 80%)}
+@keyframes cbShimmer{0%{background-position:120% 0}100%{background-position:-120% 0}}
+@keyframes cbFadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes cbFadeIn{from{opacity:0}to{opacity:1}}
+/* Entrance animations move with translate/scale/rotate, never transform. That way they never fight
+   the hover lift (which uses transform), and leaving a card or the ticket never restarts them. */
+@keyframes cbTicketIn{from{opacity:0;translate:0 -26px;rotate:4deg}to{opacity:1;translate:0 0;rotate:0deg}}
+@keyframes cbPop{from{opacity:0;translate:0 14px;scale:.97}to{opacity:1;translate:0 0;scale:1}}
+@keyframes cbSlideDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@keyframes cbSpin{to{transform:rotate(360deg)}}
+
+/* ---------- Focus and press feedback ---------- */
+:where(button,a,summary,[tabindex]):focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.btn{transition:transform .18s var(--cbEase),box-shadow .18s,background-color .18s,border-color .18s,color .18s,opacity .18s}
+.btn:active:not(:disabled){transform:translateY(0) scale(.98)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+
+/* ---------- Nav gets solid once you scroll ---------- */
+nav.nav{transition:background-color .25s,box-shadow .25s,border-color .25s}
+body.cbScrolled nav.nav{background:rgba(10,9,8,.92);box-shadow:0 10px 30px rgba(0,0,0,.45);border-bottom-color:rgba(255,181,46,.12);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+
+/* ---------- Mobile menu: slide in over a dimmed page ---------- */
+.cbMobileMenu:not([hidden]){animation:cbSlideDown .22s var(--cbEase)}
+.cbMobileMenuLinks button{transition:border-color .15s,color .15s,background-color .15s}
+.cbMobileMenuLinks button:active{background:#1a1612}
+body.cbMenuShade::after{content:"";position:fixed;inset:0;z-index:49;background:rgba(4,4,4,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:cbFadeIn .2s}
+
+/* ---------- Hero entrance ---------- */
+@media(prefers-reduced-motion:no-preference){
+  #top .heroContent>*{animation:cbFadeUp .7s var(--cbEase) both}
+  #top .heroContent>:nth-child(2){animation-delay:.08s}
+  #top .heroContent>:nth-child(3){animation-delay:.16s}
+  #top .heroContent>:nth-child(4){animation-delay:.24s}
+  #top .cbTicket{animation:cbTicketIn .8s .35s var(--cbEase) both}
+}
+
+/* ---------- Recipe photos: shimmer while loading, fade in, branded fallback ---------- */
+#homeMain .recipe.locked,.recipe.locked{filter:none}
+.recipeTileVisual{background:var(--cbShimmer);background-size:250% 100%;animation:cbShimmer 1.4s linear infinite}
+.recipeImg.cbImgWait{opacity:0}
+.recipeImg.cbImgReady{opacity:1;transition:opacity .45s var(--cbEase),transform .35s}
+.recipeTileVisual:has(.cbImgReady),.recipeTileVisual:has(.cbImgFailed){animation:none;background:#141210}
+.recipeImg.cbImgFailed,.recipeHero.cbImgFailed{opacity:1;background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffb52e' stroke-width='2.2' stroke-linecap='round' opacity='.55'%3E%3Ccircle cx='32' cy='32' r='17'/%3E%3Ccircle cx='32' cy='32' r='10'/%3E%3Cpath d='M8 14v14a4 4 0 0 0 4 4v18M12 14v12M16 14v14a4 4 0 0 1-4 4M54 14c-4 3-5 9-5 15h5v21'/%3E%3C/svg%3E") center 38%/76px no-repeat,
+  radial-gradient(120% 90% at 30% 10%,#3a1f0c 0%,#1d140d 50%,#121010 100%)!important}
+
+.recipeHero.cbImgFailed{background-position:right 9% center,center!important;background-size:clamp(90px,14vw,180px) auto,cover!important}
+
+/* Recipe page: ingredient name and amount no longer run together ("Gouda8 oz") */
+.ingredientRow{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap}
+.ingredientRow .muted{text-align:right}
+
+/* While the first recipe data loads, show tidy placeholders instead of cards that change under you */
+html.cbBooting #recipeGrid>.recipeTile,html.cbBooting #recipeGrid>.moreRecipesMenu{pointer-events:none}
+html.cbBooting #recipeGrid>.recipeTile>*,html.cbBooting #recipeGrid>.moreRecipesMenu>*{visibility:hidden}
+html.cbBooting #recipeGrid>.recipeTile,html.cbBooting #recipeGrid>.moreRecipesMenu{background:var(--cbShimmer);background-size:250% 100%;animation:cbShimmer 1.4s linear infinite}
+html.cbBooting #cbTicket{visibility:hidden}
+html:not(.cbBooting) #recipeGrid.cbJustLoaded>.recipeTile{animation:cbPop .5s var(--cbEase) both}
+
+/* Filtering re-deals the cards */
+#recipeGrid.cbDeal>.recipeTile{animation:cbPop .42s var(--cbEase) both}
+#recipeGrid.cbDeal>.recipeTile:nth-child(2),#recipeGrid.cbJustLoaded>.recipeTile:nth-child(2){animation-delay:.04s}
+#recipeGrid.cbDeal>.recipeTile:nth-child(3),#recipeGrid.cbJustLoaded>.recipeTile:nth-child(3){animation-delay:.08s}
+#recipeGrid.cbDeal>.recipeTile:nth-child(4),#recipeGrid.cbJustLoaded>.recipeTile:nth-child(4){animation-delay:.12s}
+#recipeGrid.cbDeal>.recipeTile:nth-child(5),#recipeGrid.cbJustLoaded>.recipeTile:nth-child(5){animation-delay:.16s}
+#recipeGrid.cbDeal>.recipeTile:nth-child(6),#recipeGrid.cbJustLoaded>.recipeTile:nth-child(6){animation-delay:.2s}
+#recipeGrid.cbDeal>.recipeTile:nth-child(n+7),#recipeGrid.cbJustLoaded>.recipeTile:nth-child(n+7){animation-delay:.24s}
+
+/* ---------- Scroll reveal (only for things below the fold when the page opens) ---------- */
+.cbReveal{opacity:0;translate:0 26px;transition:opacity .7s var(--cbEase),translate .7s var(--cbEase);transition-delay:var(--cbDelay,0s)}
+.cbReveal.cbIn{opacity:1;translate:0 0}
+/* Leaving the screen resets instantly (no one sees it), so the fade plays again next time */
+.cbReveal.cbOut{transition:none}
+/* Recipe cards keep their hover lift while they fade in */
+#homeMain .recipeTile.cbReveal{transition:opacity .6s var(--cbEase) var(--cbDelay,0s),translate .6s var(--cbEase) var(--cbDelay,0s),transform .25s,box-shadow .25s,border-color .25s}
+#homeMain .recipeTile.cbReveal.cbOut{transition:transform .25s,box-shadow .25s,border-color .25s}
+
+/* ---------- Chips: fade the edge when there are more to scroll ---------- */
+.cbChips{scroll-snap-type:x proximity}
+.cbChips>*{scroll-snap-align:start}
+.cbChips.cbMoreRight{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
+.cbCatChip{transition:background-color .18s,color .18s,border-color .18s}
+.cbGoal:active{transform:scale(.98)}
+
+/* ---------- "Show more recipes": open into the same photo grid ---------- */
+#homeMain .moreRecipesMenu{background:#141210;border-color:#2f2823;transition:border-color .2s}
+#homeMain .moreRecipesMenu:hover{border-color:#6a5240}
+#homeMain .moreRecipesMenu summary{padding:20px}
+#homeMain .moreRecipesBody{padding:18px;border-top-color:#2f2823}
+#homeMain .moreRecipesMenu[open] .moreRecipesBody{animation:cbFadeIn .35s}
+#homeMain .moreRecipesBody .recipeGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+
+/* ---------- Spacing: line every home section up on the same edges ---------- */
+#homeMain .cbFeatureSection{padding-left:7%;padding-right:7%;padding-top:72px;padding-bottom:72px}
+#planningStart{padding-top:72px}
+#recipes{padding-bottom:24px}
+.cbToolCard{transition:border-color .2s,transform .2s var(--cbEase)}
+.cbToolCard:hover{border-color:#6a5240!important;transform:translateY(-3px)}
+
+/* "How it works" and the account/Kroger strip read as one card */
+#planningStart .planningIntro{border-bottom-left-radius:0;border-bottom-right-radius:0}
+#planningStart .planningGate{background:#100e0c;border:1px solid #2f2823;border-top:0;border-radius:0 0 28px 28px;padding-left:clamp(22px,4vw,56px);padding-right:clamp(22px,4vw,56px)}
+
+/* Toolkit buttons line up along the bottom of every card */
+#cbFeatureDirectory .cbToolCard .btn{width:100%;align-self:stretch;margin-top:auto}
+
+/* ---------- Pages and dialogs open smoothly ---------- */
+@media(prefers-reduced-motion:no-preference){
+  .recipePage.open,#recipePage.open,#accountPage.open,#subscriptionPage.open,#developerPage.open,.cbFeaturePage.open{animation:cbFadeIn .3s ease-out}
+  .modal.open{animation:cbFadeIn .2s ease-out}
+  .modal.open .modalCard,.legalModal.open .legalBox{animation:cbPop .3s var(--cbEase)}
+  .legalModal.open{animation:cbFadeIn .2s ease-out}
+  .moreRecipesMenu[open] .moreRecipesBody .recipeTile{animation:cbPop .4s var(--cbEase) both}
+}
+
+/* ---------- Busy buttons: a small spinner while the site is talking to the server ---------- */
+.btn.cbBusy,button.cbBusy{position:relative;pointer-events:none;cursor:progress}
+.btn.cbBusy::after,button.cbBusy::after{content:"";position:absolute;right:12px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;opacity:0;animation:cbSpin .7s linear infinite,cbFadeIn .2s .25s forwards}
+@keyframes cbBusyPad{to{padding-right:38px}}
+.btn.cbBusy{animation:cbBusyPad .2s .25s forwards} /* only quick requests stay still; slow ones make room for the spinner */
+
+/* ---------- Toast for messages that would otherwise land off-screen ---------- */
+.cbToast{position:fixed;left:50%;top:92px;z-index:3000;max-width:min(520px,calc(100vw - 32px));transform:translate(-50%,-12px);opacity:0;pointer-events:none;display:flex;gap:10px;align-items:flex-start;padding:13px 16px;border-radius:14px;background:rgba(20,18,16,.96);border:1px solid #3a3028;color:#efe7dc;font-size:14px;line-height:1.45;box-shadow:0 18px 40px rgba(0,0,0,.5);transition:opacity .25s,transform .3s var(--cbEase)}
+.cbToast.cbShow{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.cbToast::before{content:"";flex:none;width:8px;height:8px;margin-top:6px;border-radius:50%;background:var(--gold)}
+.cbToast.ok{border-color:#235c3e}.cbToast.ok::before{background:var(--green,#36c978)}
+.cbToast.err{border-color:#6d3030}.cbToast.err::before{background:#ff6b6b}
+.cbToast button{flex:none;margin-left:6px;border:0;background:none;color:#a39a8f;font-size:18px;line-height:1;cursor:pointer;padding:0 2px}
+
+/* "Loading…" text anywhere on the site gets a small spinner in front of it */
+[data-cb-loading]::before{content:"";display:inline-block;vertical-align:-2px;margin-right:9px;width:13px;height:13px;border-radius:50%;border:2px solid var(--gold);border-right-color:transparent;animation:cbSpin .7s linear infinite}
+
+@media(max-width:650px){
+  #homeMain .cbFeatureSection{padding-left:5%;padding-right:5%;padding-top:56px;padding-bottom:56px}
+  #homeMain .moreRecipesBody{padding:12px}
+  /* Phones: two photo cards per row so the list isn't a mile long */
+  #homeMain .recipeGrid,#homeMain .moreRecipesBody .recipeGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #homeMain .recipeTile,#recipeGrid:not([data-filtered="1"])>.recipeTile:first-child{aspect-ratio:3/4;border-radius:16px}
+  #recipeGrid:not([data-filtered="1"])>.recipeTile:first-child{grid-column:span 2;aspect-ratio:16/11}
+  #homeMain .recipeTitleBar{padding:12px;gap:5px}
+  #homeMain .recipeTitleBar h3{font-size:21px}
+  #recipeGrid:not([data-filtered="1"])>.recipeTile:first-child .recipeTitleBar h3{font-size:32px}
+  #homeMain .recipeCardMeta{font-size:9.5px;letter-spacing:.04em}
+  #homeMain .recipeCardMeta span:nth-child(3){display:none}
+  #homeMain .recipeLockOverlay{padding:10px}
+  #homeMain .recipeLockBadge{font-size:9.5px;padding:5px 8px}
+  #homeMain #spotlightGrid{grid-template-columns:1fr}
+  #homeMain #spotlightGrid .recipeTile{aspect-ratio:16/10}
+  #spotlightGrid .recipeTitleBar h3{font-size:28px}
+  /* a lone card at the end of the list fills the row instead of leaving a hole */
+  #recipeGrid:not([data-filtered="1"])>article.recipeTile:nth-of-type(even):last-of-type,
+  #recipeGrid[data-filtered="1"]>article.recipeTile:nth-of-type(odd):last-of-type,
+  #homeMain .moreRecipesBody .recipeGrid>article.recipeTile:nth-of-type(odd):last-of-type{grid-column:span 2;aspect-ratio:16/10}
+  .recipeImg.cbImgFailed{background-size:52px auto,auto!important}
+  .cbToast{top:84px}
+}
+@media(max-width:1050px) and (min-width:651px){#homeMain .moreRecipesBody .recipeGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+@media(prefers-reduced-motion:reduce){
+  .cbReveal{opacity:1!important;translate:none!important;transition:none!important}
+  .recipeTileVisual,html.cbBooting #recipeGrid>.recipeTile{animation:none!important}
+  #recipeGrid.cbDeal>.recipeTile,#recipeGrid.cbJustLoaded>.recipeTile{animation:none!important}
+  .recipeImg.cbImgReady,.cbToast,.cbMobileMenu:not([hidden]){transition:none;animation:none}
+}
+
+/* The grocery page shows its own progress, so skip the duplicate pop-up message while it runs */
+body:has(.cbShop.cbIsLoading) .cbToast{display:none}
+
+/* Cookie notice: the button no longer runs off the edge on phones */
+@media(max-width:650px){.cookieNotice{left:12px;right:12px;bottom:12px;flex-direction:column;align-items:stretch;gap:12px}.cookieNotice>*{min-width:0}.cookieNotice button,.cookieNotice .btn{width:100%}}
+/* Phone nav when signed in: Admin and Rewards live in the menu, so the bar no longer runs off the screen */
+@media(max-width:650px){.navactions #developerNav,.navactions #navRewardsBtn{display:none!important}.navactions{min-width:0}}
